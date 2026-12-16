@@ -139,8 +139,14 @@ func (c *Chain) VerifyDelegation(ctx context.Context, seats []*Seat, impl common
 func (c *Chain) delegationState(ctx context.Context, seats []*Seat, withNonces bool, progress func(int, int)) ([]*hexutil.Bytes, []*hexutil.Uint64, error) {
 	codes := make([]*hexutil.Bytes, len(seats))
 	nonces := make([]*hexutil.Uint64, len(seats))
-	for start := 0; start < len(seats); start += 40 {
-		end := min(start+40, len(seats))
+	// 免费公共节点（如 drpc）对一次批量请求的数量有限制：最多 10 个。
+	// 每个号要查 code（有 nonce 时再 +1），所以带 nonce 时每批 5 个号。
+	perBatch := 10
+	if withNonces {
+		perBatch = 5
+	}
+	for start := 0; start < len(seats); start += perBatch {
+		end := min(start+perBatch, len(seats))
 		err := c.retry(ctx, func(ctx context.Context, cl *ethclient.Client) error {
 			reqs := make([]rpc.BatchElem, 0, (end-start)*2)
 			for i := start; i < end; i++ {

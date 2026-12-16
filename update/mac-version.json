@@ -1,27 +1,27 @@
 {
-  "versionCode": 102,
-  "versionName": "0.1.2",
-  "notes": "TangBot 服务器面板 v0.1.2（同步本地广播失败修复与回归测试）",
+  "versionCode": 103,
+  "versionName": "0.1.3",
+  "notes": "TangBot 服务器面板 v0.1.3（同步公共 RPC 批量上限与最新回归测试）",
   "changes": [
     {
       "kind": "修复",
-      "text": "交易广播失败后立即把待确认 journal 标记为 broadcast-failed，解除对下一笔交易的拦截（对齐 DreamBot v1.0.9）。"
+      "text": "公共 RPC 批量请求上限对齐（旧错 #16）：只读批量每批最多 10 个请求；委托状态查询带 nonce 时每批 5 个账号，避免公共节点返回 400。"
     },
     {
       "kind": "其他",
-      "text": "同步本地新增的历史回归测试（主号只读校验、gas 价 floor/cap、单笔 gas 上限、静态资源 no-store、广播失败释放待确认）。"
+      "text": "同步最新回归测试：RecoverPending 先查回执/已消费 nonce 不重发、委托批量不超过 10；面板测试全部通过。"
     },
     {
       "kind": "注意",
-      "text": "本地 TangBot 的只读安全监控 TangBotMonitor 仍是独立进程，本面板暂不自动部署。"
+      "text": "只读安全监控 TangBotMonitor 仍是独立进程，本面板暂不自动部署。"
     }
   ],
   "intel": {
-    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.2/TangBotServerPanel-mac-amd64",
-    "sha256": "3efc53dcd3655f42f618ee217d742b717565addbeb96738acd0f2af20b0620ad"
+    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.3/TangBotServerPanel-mac-amd64",
+    "sha256": "41576257519b9bc35bd08028cb5830c314dbeec035ed73416d9be46b45dd7aae"
   },
   "arm": {
-    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.2/TangBotServerPanel-mac-arm64",
-    "sha256": "47242ad1613fc3297b603394e1cfcfaf966dbd338bab218b25c9ab9b016ed0eb"
+    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.3/TangBotServerPanel-mac-arm64",
+    "sha256": "09f2a00a8ca55c8788d03da156000679bb8defa0a36a362a844a70bec527df64"
   }
 }

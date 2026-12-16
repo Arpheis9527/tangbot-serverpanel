@@ -26,15 +26,15 @@ var (
 )
 
 type Chain struct {
-	mu          sync.Mutex
-	dialMu      sync.Mutex
-	sendMu      sync.Mutex
-	journalPath string
-	rpcs        []string
-	cur         int
-	c           *ethclient.Client
-	chainID     int64
-	gasPrice    *big.Int
+	mu            sync.Mutex
+	dialMu        sync.Mutex
+	sendMu        sync.Mutex
+	journalPath   string
+	rpcs          []string
+	cur           int
+	c             *ethclient.Client
+	chainID       int64
+	gasPrice      *big.Int
 	gasPriceFloor *big.Int
 }
 
@@ -276,7 +276,9 @@ func (c *Chain) CallBatchAt(ctx context.Context, to common.Address, datas [][]by
 }
 
 func (c *Chain) readBatch(ctx context.Context, reqs []rpc.BatchElem) {
-	for batch := range slices.Chunk(reqs, 80) {
+	// 每批最多 10 个请求：公共/免费节点对批量大小有限制（超过 10 会直接 400），
+	// 分批小一点在公共节点上更稳。
+	for batch := range slices.Chunk(reqs, 10) {
 		err := ctx.Err()
 		if err == nil {
 			err = c.retry(ctx, func(ctx context.Context, cl *ethclient.Client) error {

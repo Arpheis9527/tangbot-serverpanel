@@ -162,7 +162,8 @@ func checkRefreshCounts(t *testing.T, n int) {
 			t.Fatalf("got %d HTTP, %d items; want %d, %d", http, items, wantRequests, wantItems)
 		}
 	}
-	batchesFor := func(n int) int { return (n + 79) / 80 }
+	// 公共 RPC 的批量上限：readBatch 每批最多 10 个请求（历史 bug 原先统一 80）。
+	batchesFor := func(n int) int { return (n + 9) / 10 }
 	check(refreshIdle, 1+batchesFor(n+3), n+4)
 	check(refreshIdle, 1, 1)
 	v := st.Snapshot()

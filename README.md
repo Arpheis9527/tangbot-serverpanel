@@ -3,7 +3,7 @@
 Anubis 链（chainId 6714）用的独立桌面管理程序。  
 它**不是本地 TangBot 的一个标签页**：界面、数据目录、本地端口、快捷方式、更新通道都独立。
 
-当前版本：`v0.1.2`
+当前版本：`v0.1.3`
 
 本程序同时保留了本地 TangBot 的“开始 / 设置”全部功能，并默认打开“服务器”页，用于远程服务器管理：
 
@@ -17,6 +17,7 @@ Anubis 链（chainId 6714）用的独立桌面管理程序。
 - 本地账号设置新增账号组转移：把选中的队员转到另一个账号组，只移动本机密钥文件
 - 接上批量删除本机账号界面：支持选择、确认、密码输入、链上余额检查和跳过原因提示
 - 交易广播失败后立即释放待确认记录（对齐 DreamBot v1.0.9），不会永久拦截下一笔交易
+- 公共 RPC 批量请求限制对齐：只读批量每批最多 10 个请求，委托状态查询带 nonce 时每批 5 个账号，避免公共节点返回 400
 
 ## 下载
 
@@ -24,7 +25,7 @@ Anubis 链（chainId 6714）用的独立桌面管理程序。
 - `TangBotServerPanel.exe`（Windows 桌面）
 - `TangBotServerPanel-mac-amd64` / `TangBotServerPanel-mac-arm64`（macOS Intel / Apple 芯片）
 - `tangbot-serverpanel-linux-amd64`（Linux 桌面/服务器终端）
-- `TangBotServerPanel-v0.1.2-windows.zip`（Windows 便携包，内含 `TangBotServerPanel.exe` 与同目录 `bot-guide.html`）
+- `TangBotServerPanel-v0.1.3-windows.zip`（Windows 便携包，内含 `TangBotServerPanel.exe` 与同目录 `bot-guide.html`）
 - `bot-guide.html`（单文件教程）
 
 本面板目前提供桌面版（Windows / macOS / Linux）。本地 TangBot 的安卓 APK 仍是独立的本地版，不包含服务器面板；如需独立安卓面板，可另外再做。
