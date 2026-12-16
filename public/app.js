@@ -766,6 +766,8 @@ function render() {
   $("btnDelegateAll").disabled = prepBusy || !seats.length;
   $("btnRoster").disabled = prepBusy || !selectedSetupAddresses($("cbMasterPlays").checked).length;
   $("btnRosterAll").disabled = prepBusy || !seats.length;
+  if ($("btnDeletePicked")) $("btnDeletePicked").disabled = prepBusy;
+  if ($("btnSeatTransfer")) $("btnSeatTransfer").disabled = prepBusy;
   document.querySelectorAll("#delegateSelection button, #delegateSelection input").forEach((el) => { el.disabled = prepBusy; });
   setHTML("seatRows", seats
     .map((s, i) => {
@@ -1201,6 +1203,128 @@ function wire() {
   $("btnRoster").onclick = (e) => addToRoster(e.target, false);
   $("btnRosterAll").onclick = (e) => addToRoster(e.target, true);
   $("btnPrepare").onclick = (e) => { const addresses = selectedSetupAddresses($("cbMasterPlays").checked); if (!addresses.length) return alert("请选择要绑定上级授权的账号"); act(e.target, "/api/prepare", { addresses }); };
+
+  if ($("btnSeatTransfer")) {
+    $("btnSeatTransfer").onclick = async () => {
+      const master = (V.master || "").toLowerCase();
+      const addresses = selectedSetupAddresses(true).filter((a) => a.toLowerCase() !== master);
+      if (!addresses.length) return alert("请先勾选要转移的队员账号（主号不能转移）");
+      const others = (groupsCache || []).filter((g) => g !== currentGroupName);
+      const hint = others.length ? "现有其他组：" + others.join("、") : "还没有其他组，填一个新组名会自动创建";
+      const toGroup = prompt(`把选中的 ${addresses.length} 个账号转移到哪个组？\n\n${hint}`, others[0] || "");
+      if (!toGroup || !toGroup.trim()) return;
+      const target = toGroup.trim();
+      if (target === currentGroupName) return alert("目标组不能是当前组");
+      if (!(await appConfirm(
+        `确认把 ${addresses.length} 个账号转移到「${target}」？\n\n` +
+        "· 只移动本机密钥文件；链上名册、7702 委托、账户资产都留在原地址\n" +
+        "· 目标组里已有同地址的会自动跳过\n" +
+        "· 转移后当前组里不再显示这些号，可切到目标组继续操作",
+      ))) return;
+      const pw = await askPassword("输入当前组密码（用于解密要转移的账号）", "继续");
+      if (!pw) return;
+      const toPw = await askPassword(`输入目标组「${target}」的密码（新组就填要设置的新密码）`, "继续");
+      if (!toPw) return;
+      try {
+        const r = await api("/api/seat/transfer", { addresses, toGroup: target, password: pw, toPassword: toPw });
+        setupPicked.clear();
+        V = await api("/api/state");
+        await loadGroups();
+        render();
+        alert(`已转移 ${r.added.length} 个账号到「${r.group}」`);
+      } catch (e) {
+        alert("转移失败：" + (e.message || e));
+      }
+    };
+  }
+
+  (function wireDeleteSeatsDialog() {
+    const dialog = $("deleteSeatsDialog");
+    const list = $("delSeatsList");
+    const count = $("delSeatsCount");
+    const status = $("delSeatsStatus");
+    const go = $("delSeatsGo");
+    if (!dialog || !list || !$("btnDeletePicked")) return;
+    const boxes = () => [...list.querySelectorAll("input.del-seat-pick")];
+    const selected = () => boxes().filter((b) => b.checked).map((b) => b.dataset.a);
+    const syncCount = () => {
+      if (count) count.textContent = `已选 ${selected().length} 个`;
+    };
+
+    $("btnDeletePicked").onclick = () => {
+      if (!V || V.locked) return alert("请先解锁当前账号组");
+      const seats = orderedSeats();
+      if (!seats.length) return alert("当前组没有可删除的账号");
+      const master = (V.master || "").toLowerCase();
+      list.innerHTML = seats
+        .map((s, i) => {
+          const low = String(s.address || "").toLowerCase();
+          const isMaster = s.kind === "master";
+          const checked = !isMaster && setupPicked.has(low);
+          return `<label style="display:block;cursor:pointer"><input type="checkbox" class="del-seat-pick" data-a="${esc(s.address)}" data-master="${isMaster ? "1" : "0"}"${checked ? " checked" : ""} /> ${i + 1}. ${esc(s.label || s.address)}${isMaster ? "（主号）" : ""}<span class="dim"> ${esc(s.address)}</span></label>`;
+        })
+        .join("");
+      if (status) status.textContent = "";
+      if (go) go.disabled = false;
+      syncCount();
+      dialog.showModal();
+    };
+    list.addEventListener("change", syncCount);
+    $("delSeatsAll").onclick = () => {
+      boxes().forEach((b) => { b.checked = b.dataset.master !== "1"; });
+      syncCount();
+    };
+    $("delSeatsNone").onclick = () => {
+      boxes().forEach((b) => { b.checked = false; });
+      syncCount();
+    };
+    $("delSeatsCancel").onclick = () => dialog.close();
+    dialog.addEventListener("close", () => {
+      if (status) status.textContent = "";
+    });
+    go.onclick = async () => {
+      const addresses = selected();
+      if (!addresses.length) {
+        if (status) status.textContent = "请先选中要删除的账号";
+        return;
+      }
+      const master = (V.master || "").toLowerCase();
+      const includesMaster = addresses.some((a) => a.toLowerCase() === master);
+      const sample = addresses.slice(0, 8).map((a) => short(a)).join("、") + (addresses.length > 8 ? " 等" : "");
+      if (!(await appConfirm(
+        `确认删除选中的 ${addresses.length} 个账号？\n\n${sample}\n\n` +
+        (includesMaster ? "⚠️ 选中了主号，删除后本组将没有主号。\n" : "") +
+        "· 只删除本机密钥；链上名册、7702 委托、账户资产不会自动移除\n" +
+        "· 有 fLGNS 或 DAI 余额的号会被跳过；其余账号删除\n" +
+        "· 删除前会逐个检查链上余额",
+      ))) return;
+      const pw = await askPassword("输入当前组密码（批量删除需要重新加密密钥文件）", "删除");
+      if (!pw) return;
+      go.disabled = true;
+      if (status) status.textContent = "正在检查余额并删除…";
+      try {
+        const r = await api("/api/seat/remove-batch", { addresses, password: pw });
+        setupPicked.clear();
+        V = await api("/api/state");
+        render();
+        const skipped = r.skipped || [];
+        const skipText = skipped
+          .slice(0, 6)
+          .map((x) => `${short(x.address)} 还有 ${x.balance}`)
+          .join("；");
+        dialog.close();
+        alert(
+          `已删除 ${r.removed} 个账号` +
+          (skipped.length ? `；跳过 ${skipped.length} 个（${skipText}${skipped.length > 6 ? " 等" : ""}）` : ""),
+        );
+      } catch (e) {
+        if (status) status.textContent = "删除失败：" + (e.message || e);
+        alert("批量删除失败：" + (e.message || e));
+      } finally {
+        go.disabled = false;
+      }
+    };
+  })();
 
   for (const id of ["segRounds"]) {
     $(id).addEventListener("click", (ev) => {

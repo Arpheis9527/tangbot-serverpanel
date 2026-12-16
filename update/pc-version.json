@@ -1,21 +1,21 @@
 {
-  "versionCode": 100,
-  "versionName": "0.1.0",
-  "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.0/TangBotServerPanel.exe",
-  "sha256": "9b9b2bf286ec747526aebd3195c09b2a83ba05e53800f6c1d708955d7759ffc6",
-  "notes": "TangBot 服务器面板 v0.1.0（独立程序）",
+  "versionCode": 101,
+  "versionName": "0.1.1",
+  "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.1/TangBotServerPanel.exe",
+  "sha256": "fa275f1f43abfe1ae17a4cb29d251b66f30a1fad5a506a2ec4486a09311a5d61",
+  "notes": "TangBot 服务器面板 v0.1.1（独立程序）：同步本地 TangBot 的账号组转移与批量删除界面修复",
   "changes": [
     {
-      "kind": "新程序",
-      "text": "服务器操作面板从本地 TangBot 拆出为独立程序，包含本地“开始/设置”全部功能，并新增服务器管理页。"
+      "kind": "新增",
+      "text": "本地账号设置支持账号组转移：把选中的队员账号转到另一个账号组，只移动本机密钥文件，链上名册/7702 委托/资产留在原地址。"
     },
     {
-      "kind": "独立",
-      "text": "独立数据目录（data-serverpanel / TangBotServerPanel）、独立本地端口 8979、独立桌面快捷方式、独立更新通道。"
+      "kind": "修复",
+      "text": "接上批量删除本机账号界面：账号选择框、全选/清空（不含主号）、确认、密码输入、链上余额检查与跳过原因提示。"
     },
     {
-      "kind": "服务器",
-      "text": "支持 SSH 部署带 systemd 限制和守护的 TangBot，账号组选择/导入、解锁口令内存校验、DeBox 私密推送（固定 private）与结果拉取。"
+      "kind": "注意",
+      "text": "本地 TangBot 的只读安全监控 TangBotMonitor 是独立进程，本面板暂不自动部署；面板仍保持与本地 TangBot 的数据/端口/快捷方式/更新通道隔离。"
     }
   ]
 }

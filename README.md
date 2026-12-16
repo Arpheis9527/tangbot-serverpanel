@@ -3,7 +3,7 @@
 Anubis 链（chainId 6714）用的独立桌面管理程序。  
 它**不是本地 TangBot 的一个标签页**：界面、数据目录、本地端口、快捷方式、更新通道都独立。
 
-当前版本：`v0.1.0`
+当前版本：`v0.1.1`
 
 本程序同时保留了本地 TangBot 的“开始 / 设置”全部功能，并默认打开“服务器”页，用于远程服务器管理：
 
@@ -14,6 +14,8 @@ Anubis 链（chainId 6714）用的独立桌面管理程序。
 - DeBox / Telegram 推送配置与测试（DeBox 固定私聊，不发送到群聊）
 - 从服务器拉取结果文件，默认保存到系统下载目录
 - 机器人创建教程 `bot-guide.html`（程序内按钮可直接打开）
+- 本地账号设置新增账号组转移：把选中的队员转到另一个账号组，只移动本机密钥文件
+- 接上批量删除本机账号界面：支持选择、确认、密码输入、链上余额检查和跳过原因提示
 
 ## 下载
 
@@ -21,10 +23,12 @@ Anubis 链（chainId 6714）用的独立桌面管理程序。
 - `TangBotServerPanel.exe`（Windows 桌面）
 - `TangBotServerPanel-mac-amd64` / `TangBotServerPanel-mac-arm64`（macOS Intel / Apple 芯片）
 - `tangbot-serverpanel-linux-amd64`（Linux 桌面/服务器终端）
-- `TangBotServerPanel-v0.1.0-windows.zip`（Windows 便携包，内含 `TangBotServerPanel.exe` 与同目录 `bot-guide.html`）
+- `TangBotServerPanel-v0.1.1-windows.zip`（Windows 便携包，内含 `TangBotServerPanel.exe` 与同目录 `bot-guide.html`）
 - `bot-guide.html`（单文件教程）
 
 本面板目前提供桌面版（Windows / macOS / Linux）。本地 TangBot 的安卓 APK 仍是独立的本地版，不包含服务器面板；如需独立安卓面板，可另外再做。
+
+> 本地 TangBot 的只读安全监控 `TangBotMonitor` 是独立进程（见主仓库 `monitor/`），不由本面板的一键部署安装；需要单独配置和运行。
 
 ## 与本地 TangBot 的隔离
 

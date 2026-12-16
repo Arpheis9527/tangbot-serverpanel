@@ -106,6 +106,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/mentors", s.guard(s.handleMentors, false))
 	mux.HandleFunc("/api/seat/remove", s.guard(s.handleSeatRemove, true))
 	mux.HandleFunc("/api/seat/remove-batch", s.guard(s.handleSeatRemoveBatch, true))
+	mux.HandleFunc("/api/seat/transfer", s.guard(s.handleSeatTransfer, true))
 	mux.HandleFunc("/api/deploy", s.guard(s.handleDeploy, true))
 	mux.HandleFunc("/api/attach", s.guard(s.handleAttach, true))
 	mux.HandleFunc("/api/delegate", s.guard(s.handleDelegate, true))
@@ -578,6 +579,102 @@ func (s *Server) handleSeatRemove(w http.ResponseWriter, r *http.Request) {
 	}
 	s.st.Logf("", "移除 %s", short(addr))
 	s.ok(w)
+}
+
+// handleSeatTransfer 把当前组选中的账号（不含主号）转移到另一个账号组。
+// 只移动本机密钥文件；链上名册、7702 委托、资产都留在原地址，不随组转移。
+func (s *Server) handleSeatTransfer(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		Addresses  []string `json:"addresses"`
+		ToGroup    string   `json:"toGroup"`
+		Password   string   `json:"password"`
+		ToPassword string   `json:"toPassword"`
+	}
+	if err := s.body(r, &b); err != nil {
+		s.fail(w, 400, err)
+		return
+	}
+	rawTo := strings.TrimSpace(b.ToGroup)
+	if rawTo == "" {
+		s.fail(w, 400, fmt.Errorf("目标组名不能为空"))
+		return
+	}
+	to := sanitizeGroup(rawTo)
+	if to == sanitizeGroup(s.currentGroup()) {
+		s.fail(w, 400, fmt.Errorf("目标组不能是当前组"))
+		return
+	}
+	if b.Password == "" || b.ToPassword == "" {
+		s.fail(w, 400, fmt.Errorf("要输入当前组密码和目标组密码"))
+		return
+	}
+	if len(b.Addresses) == 0 {
+		s.fail(w, 400, fmt.Errorf("没有选择要转移的账号"))
+		return
+	}
+	if s.ks.Locked() {
+		s.fail(w, 400, fmt.Errorf("请先解锁当前组再转移账号"))
+		return
+	}
+	master := s.ks.Master()
+	var addrs []common.Address
+	for _, raw := range b.Addresses {
+		a, err := parseAddr(raw)
+		if err != nil {
+			s.fail(w, 400, err)
+			return
+		}
+		if master != nil && a == master.Address {
+			continue
+		}
+		addrs = append(addrs, a)
+	}
+	if len(addrs) == 0 {
+		s.fail(w, 400, fmt.Errorf("不能转移主号，请选择队员账号"))
+		return
+	}
+	var added []string
+	err := s.busy("转移账号", func(ctx context.Context) error {
+		entries, err := s.ks.ExportSeatEntries(b.Password, addrs)
+		if err != nil {
+			return err
+		}
+		path := groupVaultPath(s.groupRoot(), to)
+		target := NewKeystore(path, 0)
+		if err := target.Load(); err != nil {
+			return err
+		}
+		added, err = target.AddSeatEntries(b.ToPassword, entries)
+		if err != nil {
+			return err
+		}
+		if _, err := s.ks.RemoveSeats(b.Password, addrs); err != nil {
+			return fmt.Errorf("已写入目标组，但从当前组移除失败（两边都有，请手动处理）：%w", err)
+		}
+		drop := map[string]bool{}
+		for _, a := range addrs {
+			drop[a.Hex()] = true
+			drop[strings.ToLower(a.Hex())] = true
+		}
+		if err := s.settings.Update(func(v *Settings) {
+			kept := make([]string, 0, len(v.Selected))
+			for _, a := range v.Selected {
+				if !drop[a] && !drop[strings.ToLower(a)] {
+					kept = append(kept, a)
+				}
+			}
+			v.Selected = kept
+		}); err != nil {
+			s.st.Logf("warn", "账号已转移，但保存选择状态失败：%v", err)
+		}
+		return nil
+	})
+	if err != nil {
+		s.fail(w, 400, err)
+		return
+	}
+	s.st.Logf("ok", "已转移 %d 个账号到组「%s」（链上名册/委托/资产不随组移动）", len(added), to)
+	s.writeJSON(w, 200, map[string]any{"added": added, "group": to})
 }
 
 func (s *Server) handleDeploy(w http.ResponseWriter, r *http.Request) {

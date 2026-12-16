@@ -852,6 +852,7 @@ func (k *Keystore) VerifyPassword(password string) error {
 	}
 	return nil
 }
+
 // RemoveSeats 批量删除账号：先校验整份密钥库密码，再一次性重加密保存。
 func (k *Keystore) RemoveSeats(password string, addrs []common.Address) (int, error) {
 	if len(addrs) == 0 {
@@ -907,4 +908,112 @@ func (k *Keystore) RemoveSeats(password string, addrs []common.Address) (int, er
 		return removed, err
 	}
 	return removed, nil
+}
+
+// ExportSeatEntries 用密码解密密钥库，取出指定地址的原始条目（不落盘、不改文件）。
+func (k *Keystore) ExportSeatEntries(password string, addrs []common.Address) ([]secretSeat, error) {
+	if len(addrs) == 0 {
+		return nil, fmt.Errorf("没有选择要转移的账号")
+	}
+	want := map[common.Address]bool{}
+	for _, a := range addrs {
+		want[a] = true
+	}
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	release, err := lockVault(k.path)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
+	if err := k.reloadLocked(); err != nil {
+		return nil, err
+	}
+	if k.vault == nil {
+		return nil, fmt.Errorf("当前组还没有密钥文件")
+	}
+	plain, err := decrypt(k.vault, password)
+	if err != nil {
+		return nil, err
+	}
+	var sec vaultSecret
+	uerr := json.Unmarshal(plain, &sec)
+	wipe(plain)
+	if uerr != nil {
+		return nil, fmt.Errorf("密钥文件内容损坏")
+	}
+	var out []secretSeat
+	for _, e := range sec.Seats {
+		key, a, rerr := e.resolve()
+		wipeKey(key)
+		if rerr != nil || !want[a] {
+			continue
+		}
+		out = append(out, e)
+		delete(want, a)
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("没找到要转移的账号")
+	}
+	return out, nil
+}
+
+// AddSeatEntries 把原始条目写入目标密钥库（文件不存在就用该密码新建），返回加入的地址。
+func (k *Keystore) AddSeatEntries(password string, entries []secretSeat) ([]string, error) {
+	if len([]rune(password)) < 8 {
+		return nil, fmt.Errorf("目标组密码至少 8 位")
+	}
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	release, err := lockVault(k.path)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
+	if err := k.reloadLocked(); err != nil {
+		return nil, err
+	}
+	var sec vaultSecret
+	if k.vault != nil {
+		plain, derr := decrypt(k.vault, password)
+		if derr != nil {
+			return nil, derr
+		}
+		uerr := json.Unmarshal(plain, &sec)
+		wipe(plain)
+		if uerr != nil {
+			return nil, fmt.Errorf("目标组密钥文件内容损坏")
+		}
+	}
+	have := map[common.Address]bool{}
+	for _, e := range sec.Seats {
+		key, a, rerr := e.resolve()
+		wipeKey(key)
+		if rerr == nil {
+			have[a] = true
+		}
+	}
+	var added []string
+	for _, e := range entries {
+		key, a, rerr := e.resolve()
+		wipeKey(key)
+		if rerr != nil || have[a] {
+			continue
+		}
+		cp := e
+		cp.Index = len(sec.Seats)
+		cp.Kind = "member" // 转移进来的账号一律按小号处理，不会变成主号
+		sec.Seats = append(sec.Seats, cp)
+		have[a] = true
+		added = append(added, a.Hex())
+	}
+	if len(added) == 0 {
+		return nil, fmt.Errorf("目标组里已经有这些账号")
+	}
+	if err := k.persist(&sec, password); err != nil {
+		return nil, err
+	}
+	wipeSeats(k.seats)
+	k.seats, k.sources, k.locked = nil, nil, true
+	return added, nil
 }
