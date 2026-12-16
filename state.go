@@ -13,11 +13,11 @@ import (
 const mainnetChainID int64 = 6714
 
 // appVersion 显示在界面上，方便确认跑的哪一版。
-const appVersion = "v0.1.1"
+const appVersion = "v0.1.2"
 
 // versionCode 用于更新检查：清单里的 versionCode 必须严格大于它才会提示升级。
 // 发版时 versionCode 必须和清单一起加一，否则会反复提示同一个版本。
-const versionCode = 101
+const versionCode = 102
 
 // Mainnet 的游戏地址默认全部为空。
 // 真实地址由 data/game.json 加载（LoadGameConfig），填齐之前任何游戏写操作都会被拒绝。

@@ -1,27 +1,27 @@
 {
-  "versionCode": 101,
-  "versionName": "0.1.1",
-  "notes": "TangBot 服务器面板 v0.1.1（独立程序）：同步本地 TangBot 的账号组转移与批量删除界面修复",
+  "versionCode": 102,
+  "versionName": "0.1.2",
+  "notes": "TangBot 服务器面板 v0.1.2（同步本地广播失败修复与回归测试）",
   "changes": [
     {
-      "kind": "新增",
-      "text": "本地账号设置支持账号组转移：把选中的队员账号转到另一个账号组，只移动本机密钥文件，链上名册/7702 委托/资产留在原地址。"
+      "kind": "修复",
+      "text": "交易广播失败后立即把待确认 journal 标记为 broadcast-failed，解除对下一笔交易的拦截（对齐 DreamBot v1.0.9）。"
     },
     {
-      "kind": "修复",
-      "text": "接上批量删除本机账号界面：账号选择框、全选/清空（不含主号）、确认、密码输入、链上余额检查与跳过原因提示。"
+      "kind": "其他",
+      "text": "同步本地新增的历史回归测试（主号只读校验、gas 价 floor/cap、单笔 gas 上限、静态资源 no-store、广播失败释放待确认）。"
     },
     {
       "kind": "注意",
-      "text": "本地 TangBot 的只读安全监控 TangBotMonitor 是独立进程，本面板暂不自动部署；面板仍保持与本地 TangBot 的数据/端口/快捷方式/更新通道隔离。"
+      "text": "本地 TangBot 的只读安全监控 TangBotMonitor 仍是独立进程，本面板暂不自动部署。"
     }
   ],
   "intel": {
-    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.1/TangBotServerPanel-mac-amd64",
-    "sha256": "caec1e84a6918ecd2b1386bfb4641739c5182be1511f58056edf5731da594789"
+    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.2/TangBotServerPanel-mac-amd64",
+    "sha256": "3efc53dcd3655f42f618ee217d742b717565addbeb96738acd0f2af20b0620ad"
   },
   "arm": {
-    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.1/TangBotServerPanel-mac-arm64",
-    "sha256": "eeba7cf2b75dcd90dacf3958cf49dd1d60ab05da8c69fe2c789cf9c222634664"
+    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.2/TangBotServerPanel-mac-arm64",
+    "sha256": "47242ad1613fc3297b603394e1cfcfaf966dbd338bab218b25c9ab9b016ed0eb"
   }
 }
