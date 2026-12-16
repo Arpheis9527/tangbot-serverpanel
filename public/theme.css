@@ -1,0 +1,168 @@
+/* TangBot 主题：取自 funtang.gg 官网的墨绿 + 鎏金 + 宋体视觉。
+   只覆盖配色/字体/背景，不改动原有交互结构。 */
+@font-face {
+  font-family: "Lingyan Song";
+  src: url("./assets/type/start.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lingyan Song";
+  src: url("./assets/type/court.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --bg: #091b1e;
+  --panel: rgba(14, 40, 43, 0.88);
+  --panel-2: rgba(20, 54, 58, 0.88);
+  --line: #d7b37159;
+  --line-2: #d7b37130;
+  --ink: #fff1d2;
+  --dim: #e7d9b8;
+  --faint: #b6a88a;
+  --zero: #8b806c;
+  --jade: #f7cf8a;
+  --jade-bg: #17332f;
+  --red: #ff9c86;
+  --red-bg: #3a1d18;
+  --amber: #ffd58a;
+  --amber-bg: #33280f;
+  --sans: "Lingyan Song", "Songti SC", "STSong", "Noto Serif CJK SC", "Times New Roman", serif;
+}
+
+html, body {
+  background: #091b1e !important;
+  color: var(--ink) !important;
+}
+body {
+  background-image:
+    linear-gradient(rgba(9, 27, 30, 0.88), rgba(9, 27, 30, 0.955)),
+    url("./assets/winter/forecourt-wide.webp") !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-attachment: fixed !important;
+}
+
+header {
+  background: rgba(9, 27, 30, 0.9) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.wrap, .fixed {
+  background: transparent !important;
+}
+
+.panel, .card {
+  background: var(--panel) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+button {
+  background: rgba(18, 48, 52, 0.88) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+button:hover:not(:disabled) {
+  background: rgba(28, 68, 70, 0.95) !important;
+  border-color: var(--jade) !important;
+  color: var(--jade) !important;
+}
+button.go, .seg button.on {
+  background: linear-gradient(180deg, #f7cf8a, #d9a85a) !important;
+  color: #14211f !important;
+  border-color: #f7cf8a !important;
+}
+button:disabled {
+  opacity: 0.45;
+}
+
+input, select, textarea {
+  background: rgba(9, 27, 30, 0.92) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--faint) !important;
+}
+
+table th {
+  background: rgba(12, 34, 36, 0.92) !important;
+  color: var(--jade) !important;
+  border-color: var(--line-2) !important;
+}
+table td {
+  border-color: var(--line-2) !important;
+}
+tbody tr:nth-child(odd) td:first-child,
+tbody tr:nth-child(odd) td:last-child {
+  background: transparent !important;
+}
+tbody tr:nth-child(even) td {
+  background: rgba(255, 241, 210, 0.03) !important;
+}
+
+.tab.on {
+  color: var(--jade) !important;
+  background: rgba(24, 60, 62, 0.9) !important;
+}
+
+.copy-notice {
+  background: #0b1f21 !important;
+}
+
+/* 顶部"合约待公布"横幅 */
+.game-banner {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: linear-gradient(90deg, #3a1d18, #2a1410);
+  color: #ffd9a8;
+  border-bottom: 1px solid #d7b37155;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.game-banner[hidden] {
+  display: none !important;
+}
+.game-banner b {
+  color: #f7cf8a;
+}
+
+/* 锁屏卡片与印章 */
+#lockScreen {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(247, 207, 138, 0.1), transparent 55%),
+    url("./assets/winter/forecourt.webp") center / cover no-repeat,
+    #091b1e !important;
+}
+.lock-card {
+  background: rgba(9, 27, 30, 0.92) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(247, 207, 138, 0.06) !important;
+  border-radius: 14px !important;
+}
+.lock-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #f7cf8a !important;
+  font-family: var(--sans) !important;
+  font-size: 22px !important;
+  letter-spacing: 0.22em !important;
+}
+.lock-seal {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+.lock-sub {
+  color: #c9b68f !important;
+  letter-spacing: 0.08em;
+}

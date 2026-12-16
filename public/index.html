@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>TangBot 服务器面板</title>
+    <link rel="icon" type="image/png" href="./assets/brand/gate-32.png" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="serverpanel.css" />
+  </head>
+  <body class="booting">
+    <div id="gameBanner" class="game-banner" role="status" aria-live="polite">
+      <img src="./assets/brand/gate-16.png" alt="" width="16" height="16" />
+      <b>游戏合约待公布</b>
+      <span id="gameBannerText">请在程序同目录的 game.json 填入官方公布地址后刷新</span>
+    </div>
+    <div id="lockScreen" hidden>
+      <div class="lock-card">
+        <div class="lock-brand"><img class="lock-seal" src="./assets/brand/gate-180.png" alt="" /><span>凌烟阁决</span></div>
+        <div class="lock-sub">TangBot 服务器面板 · Anubis 6714 · 独立本地钱包</div>
+        <label class="lock-group-label" for="lockGroupSelect">账号组</label>
+        <div id="lockGroupSelect" class="lock-select" role="combobox" aria-haspopup="listbox" aria-expanded="false" tabindex="0">
+          <span id="lockGroupValue">—</span><span class="lock-caret" aria-hidden="true">▾</span>
+          <div id="lockGroupMenu" class="lock-menu" role="listbox" hidden></div>
+        </div>
+        <div id="lockGroupChips" class="group-chips lock-chips" hidden></div>
+        <input id="lockPw" type="password" placeholder="请输入密码" autocomplete="off"
+               spellcheck="false" autocapitalize="none" autocorrect="off" inputmode="text"
+               data-1p-ignore data-lpignore="true" />
+        <div class="lock-actions">
+          <button id="lockBtn" class="go">解锁</button>
+        </div>
+        
+        <p id="lockErr" class="lock-err" role="status" aria-live="polite"></p>
+        <p class="lock-foot"><span id="lockVer">v—</span> · 密钥只保存在本机，密码不落盘</p>
+      </div>
+    </div>
+<div class="fx" aria-hidden="true">
+  <div class="fx-grid"></div>
+  <div class="fx-arena">
+    <div class="fx-ring fx-r1"></div>
+    <div class="fx-ring fx-r2"></div>
+    <div class="fx-ring fx-r3"></div>
+    <div class="fx-lights">
+      <i style="--i:0"></i>
+      <i style="--i:1"></i>
+      <i style="--i:2"></i>
+      <i style="--i:3"></i>
+      <i style="--i:4"></i>
+      <i style="--i:5"></i>
+      <i style="--i:6"></i>
+      <i style="--i:7"></i>
+      <i style="--i:8"></i>
+      <i style="--i:9"></i>
+      <i style="--i:10"></i>
+      <i style="--i:11"></i>
+      <i style="--i:12"></i>
+      <i style="--i:13"></i>
+      <i style="--i:14"></i>
+      <i style="--i:15"></i>
+      <i style="--i:16"></i>
+      <i style="--i:17"></i>
+      <i style="--i:18"></i>
+      <i style="--i:19"></i>
+      <i style="--i:20"></i>
+      <i style="--i:21"></i>
+      <i style="--i:22"></i>
+      <i style="--i:23"></i>
+    </div>
+    <div class="fx-core"></div>
+  </div>
+</div>
+    <header>
+      <div class="bar">
+        <div class="tabs">
+          <button class="tab on" data-tab="server">服务器</button>
+          <button class="tab" data-tab="play">开始</button>
+          <button class="tab" data-tab="setup">设置</button>
+        </div>
+        <span id="systemIdentity" class="chip">本地系统</span>
+        <span id="net" class="chip">··</span>
+        <button id="lockState" class="chip" type="button" title="点击上锁">锁定</button>
+        <span id="block" class="chip">··</span>
+        <span id="busy" class="chip warn" hidden>··</span>
+      </div>
+      <div id="testBanner" class="test-banner" hidden>测试环境 · 请勿导入真实私钥；测试币不能提现</div>
+    </header>
+    <div id="statusBar" class="status-bar" hidden></div>
+
+    <main class="workspace">
+      <div class="workspace-content">
+        <div id="tab-play">
+          <details id="mandatePanel" class="panel" hidden>
+            <summary>主号盟主令（福泽 / Mint）</summary>
+            <div class="stats">
+              <div class="stat"><div class="k">主号持有</div><div class="v" id="mandateHeld">··</div></div>
+              <div class="stat"><div class="k">主号待 Mint</div><div class="v" id="mandateAvailable">··</div></div>
+              <div class="stat"><div class="k">主号可领福泽</div><div class="v jade" id="mandateAmount">··</div></div>
+              <div class="stat"><div class="k">今日新增盟主 · 全部本地账号</div><div class="v" id="todayWins">··</div></div>
+            </div>
+            <p id="mandateSchedule" class="dim" hidden></p>
+            <p id="rewardSchedule" class="dim"></p>
+            <div class="ops">
+              <button id="btnClaimMandates">主号领取福泽</button>
+              <button id="btnRefresh" title="更新名册、委托、余额、入场状态、可收收益、盟主统计、盟主令持仓及主号福泽">刷新链上数据</button>
+              <button id="btnStopMandates" hidden>停止后续交易</button>
+            </div>
+          </details>
+          <div id="playBlocked" class="big-hint" hidden></div>
+          <div id="batchError" class="batch-error" hidden>
+            <span id="batchErrorText"></span>
+            <button id="btnBatchRetry" type="button" class="go">重试</button>
+          </div>
+
+          <div id="playBody" hidden>
+            <section class="quick">
+              <div class="quick-top">
+                <div class="quick-group">
+                  <span class="dim">账号组</span>
+                  <select id="quickGroupSelect" class="quick-group-select" aria-label="切换账号组"></select>
+                </div>
+                <div class="quick-param">
+                  <span class="dim">场次</span>
+                  <div class="seg" id="segRounds">
+                    <button data-v="1">1</button>
+                    <button data-v="6">6</button>
+                    <button data-v="12" class="on">12</button>
+                  </div>
+                </div>
+                <label class="quick-param quick-entry">入场
+                  <select id="entryMode">
+                    <option value="flexible">能打就打</option>
+                    <option value="together">等齐再打</option>
+                  </select>
+                </label>
+                <label class="quick-param quick-entry">模式
+                  <select id="playMode">
+                    <option value="contract">合约代打</option>
+                    <option value="direct">各自直打</option>
+                    <option value="sequential">顺次代打</option>
+                  </select>
+                </label>
+                <span id="quickPicked" class="dim">已选 0 个</span>
+              </div>
+              <div class="quick-btns">
+                <button id="btnOneStart" class="go big">一键开始</button>
+                <button id="btnOneHarvest" class="big">一键归集</button>
+                <button id="btnAllGroups" class="big">一键全组</button>
+                <button id="btnQuickNewGroup" class="big quiet">新建组</button>
+              </div>
+              <div id="quickStatus" class="quick-status" role="status" aria-live="polite" hidden></div>
+              <div class="quick-progress">
+                <div class="quick-progress-head">
+                  <span>参与进度</span>
+                  <span id="quickProgressMeta" class="dim">今天尚未开始</span>
+                </div>
+                <div id="runBar" hidden>
+                  <div class="bar-track">
+                    <div class="bar-fill" id="barFill"></div>
+                  </div>
+                  <div class="bar-text" id="barText">··</div>
+                </div>
+              </div>
+              <div id="allGroupsBox" class="panel" hidden style="margin-top:12px">
+                <div class="quick-top" style="margin-bottom:8px">
+                  <strong>一键打所有组</strong>
+                  <span id="allGroupsMeta" class="dim">默认全选；每组收益各自归集回本组主号</span>
+                </div>
+                <div id="allGroupsList" style="margin-bottom:10px;line-height:2"></div>
+                <label class="dim" style="display:block;margin-bottom:8px">
+                  <input type="checkbox" id="allGroupsShareFunds" checked />
+                  资金互助：某组主号不够「每号 100」的本金时，从其他组主号借（只借别人留够底线后的富余）
+                </label>
+                <div class="quick-btns">
+                  <button id="btnAllGroupsStart" class="go">开始（选中组）</button>
+                  <button id="btnAllGroupsStop">停止</button>
+                </div>
+                <div id="allGroupsRuns" class="dim" style="margin-top:10px;line-height:1.8"></div>
+              </div>
+            </section>
+
+            <details class="panel hero advanced">
+              <summary>更多操作与参数（授权 / 名册 / 分发 / 单步）</summary>
+              <div class="row">
+                <div class="fld grow">
+                  <label class="spacer">&nbsp;</label>
+                  <div class="ops run-ops" style="margin: 0">
+                    <button id="btnRun" class="go">开始运行</button>
+                    <button id="btnQuickAuth">一键授权</button>
+                    <button id="btnReapAll">领取收益并归集</button>
+                    <button id="btnGatherMandates">一键 Mint 并归集到主号</button>
+                    <button id="btnSweepGas">收 gas 币</button>
+                    <input id="gasAmount" type="number" min="0" step="0.0001" placeholder="每号 gas" />
+                    <button id="btnFundGas">一键分配 gas</button>
+                    <button id="btnRebuildStats" class="lnk">刷新总表</button>
+                    <button id="btnStop" class="cut" hidden>停止</button>
+                  </div>
+                </div>
+              </div>
+              <p class="dim">
+                页面每 24 个账号一组，支持跨组选中；Gas 允许就合并处理。选 1 且「能打就打」时不等待补打。
+              </p>
+              <div class="picked">
+                <span id="pickInfo">全部</span>
+                <button class="lnk" data-pick="all">全选</button>
+                <button class="lnk" data-pick="none">全不选</button>
+                <button class="lnk" data-pick="idle">只选空闲的</button>
+                <button class="lnk" data-pick="ready">只选有钱可收的</button>
+                <button class="lnk" data-pick="mint" title="选择已委托且有盟主令可 Mint 的账号">只选可 Mint 的</button>
+                <button class="lnk" data-pick="held" title="选择已委托且钱包里持有盟主令的队员">只选有 NFT 的</button>
+                <span class="sep"></span>
+                <span>选前</span>
+                <input type="number" id="pickN" value="24" min="1" max="500" />
+                <button class="lnk" data-pick="firstN">个</button>
+              </div>
+
+              <div class="picked">
+                <span>按名册序号选</span
+                ><input
+                  type="number"
+                  id="pickFrom"
+                  value="5"
+                  min="1"
+                  aria-label="起始名册序号"
+                />
+                <span>至</span
+                ><input
+                  type="number"
+                  id="pickTo"
+                  value="15"
+                  min="1"
+                  aria-label="结束名册序号"
+                />
+                <button class="lnk" id="btnPickRange">选择范围</button>
+                <span class="selection-help"
+                  >支持 Shift 连选，或沿左侧勾选框向下拖动</span
+                >
+              </div>
+              <div class="row" id="fundBox">
+                <div class="fld grow">
+                  <label for="fundAmount">给每个勾选队员转入 fLGNS</label>
+                  <input
+                    id="fundAmount"
+                    type="text"
+                    inputmode="decimal"
+                    value="100"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="fld">
+                  <label class="spacer">&nbsp;</label
+                  ><button id="btnFund">批量转入</button>
+                </div>
+              </div>
+              <p class="dim">
+                转入金额会加到原余额上，主号自动跳过。打局只补入场费差额，不领取收益、不归集，剩余余额留在各钱包。
+              </p>
+              <p class="dim">
+                勾选几个地址后点「领取收益并归集」：领取甲子俸、师徒收益、擂台回款，再把全部可用
+                fLGNS 转回主号。全选则处理全队。
+              </p>
+            </details>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="k">主号余额</div>
+                <div class="v jade" id="mBal">··</div>
+              </div>
+              <div class="stat">
+                <div class="k">主号 Gas 余额</div>
+                <div class="v" id="mGas">··</div>
+              </div>
+              <div class="stat">
+                <div class="k">当前局</div>
+                <div class="v" id="round">··</div>
+              </div>
+              <div class="stat">
+                <div class="k">这局已坐</div>
+                <div class="v" id="seats">··</div>
+              </div>
+              <div class="stat">
+                <div class="k">全队可收</div>
+                <div class="v jade" id="sumTotal">··</div>
+              </div>
+            </div>
+
+            <p class="dim" id="balanceStatus">等待读取链上余额</p>
+            <p class="dim">擂台分为已结算回款和未结算押金。已结算回款达到入场费时可直接入场；否则从钱包支付整笔入场费，队员钱包不足时由主号补差额。</p>
+            <details class="roster-details">
+              <summary>名册明细 · 也可以一个一个点</summary>
+              <div id="masterStandalone" class="panel" hidden></div>
+              <div class="wrap">
+                <table class="roster-table">
+                  <thead>
+                    <tr>
+                      <th class="pk">
+                        <input
+                          type="checkbox"
+                          id="ckAll"
+                          title="全选 / 全不选"
+                        />
+                      </th>
+                      <th>序号 / 账号</th>
+                      <th>状态</th>
+                      <th>场次</th>
+                      <th class="championships">盟主次数（今日新增）<br>已完全释放</th>
+                      <th>待 Mint<br>已持有</th>
+                      <th>钱包</th>
+                      <th>擂台</th>
+                      <th>师承</th>
+                      <th>甲子俸</th>
+                      <th>可收</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rows"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div id="tab-setup" hidden>
+        <nav class=sec-nav aria-label=设置分区>
+          <a href=#secImport>导入账号</a>
+          <a href=#secContract>合约</a>
+          <a href=#secAccounts>账号设置</a>
+          <a href=#secParams>参赛设置</a>
+        </nav>
+          <section id="secUnlock" hidden>
+            <h2>解锁后恢复上次配置</h2>
+            <p class="dim">
+              合约、参赛开关、账号选择和局数已保存在本机。无需重新导号、部署或委托。
+            </p>
+            <input
+              id="pw"
+              type="password"
+              placeholder="密码"
+              autocomplete="off"
+              spellcheck="false"
+              data-1p-ignore
+              data-lpignore="true"
+            />
+            <div class="ops">
+              <button id="btnUnlock" class="go">解锁</button>
+              <button id="btnShowImport" type="button" class="lnk">要导入更多账号？</button>
+            </div>
+            <p id="unlockMeta" class="dim"></p>
+          </section>
+          <section id="firstRun" class="first-run" hidden>
+              <b>第一次使用，按 1 → 2 → 3 走</b>
+              <ol>
+                <li>在下面导入<b>主号</b>（私钥或助记词），设一个解锁密码</li>
+                <li>把角色切到<b>子号</b>，批量导入，或用下面的派生功能</li>
+                <li>解锁 → 连接合约 → 委托 / 入册 / 绑定上级授权</li>
+              </ol>
+            </section>
+          <section id="importBox" hidden>
+              <h2 id="secImport">导入账号</h2>
+              <p class="dim">
+                私钥和助记词只在本机加密保存；提交后输入框立即清空，不写日志、不外发。
+                导入后程序回到锁定状态，用同一个密码解锁。
+              </p>
+              <label>账号组（不存在会自动新建文件夹）</label>
+              <input id="importGroup" list="groupList" autocomplete="off" spellcheck="false" placeholder="默认" />
+              <datalist id="groupList"></datalist>
+              <div class="group-row">
+                <div id="groupChips" class="group-chips"></div>
+                <button id="btnNewGroup" type="button" class="lnk">＋ 新建账号组</button>
+                <button id="btnRestoreInline" type="button" class="lnk">已有备份？导入</button>
+                <button id="btnOpenNewGroup" type="button" class="lnk">用一条助记词新建账号组</button>
+              </div>
+              <div id="existingGroupsBox" class="existing-groups" hidden>
+                <label>本机已有账号组（直接读取，不要求先有主号）</label>
+                <div class="group-row">
+                  <select id="existingGroups"></select>
+                  <button id="btnLoadGroup" type="button" class="go">打开并解锁</button>
+                  <button id="btnRenameGroup" type="button">改名</button>
+                </div>
+              </div>
+              <div class="seg" id="importRole" role="group" aria-label="导入角色">
+                <button type="button" data-role="master" class="on">主号</button>
+                <button type="button" data-role="member">子号</button>
+              </div>
+              <div class="seg" id="importMode" role="group" aria-label="导入方式">
+                <button type="button" data-mode="privkey" class="on">私钥</button>
+                <button type="button" data-mode="mnemonic">助记词</button>
+              </div>
+              <div id="privkeyFields">
+                <label>私钥前半段（粘贴，留出最后 6 位）</label>
+                <input id="pkPrefix" autocomplete="off" spellcheck="false"
+                       placeholder="0x… 粘贴到这里，只粘到剩最后 6 位" />
+                <label>最后 6 位（手动输入）</label>
+                <input id="pkSuffix" maxlength="6" autocomplete="off" spellcheck="false"
+                       placeholder="6 位" />
+              </div>
+              <div id="mnemonicFields" hidden>
+                <label>助记词</label>
+                <textarea id="mnemonicInput" rows="3" autocomplete="off" spellcheck="false"
+                          placeholder="12 / 24 个单词，用空格分隔"></textarea>
+              </div>
+              <details id="bulkBox" hidden>
+                <summary>批量导入子号（一行一个，整段粘贴）</summary>
+                <textarea id="bulkInput" rows="6" autocomplete="off" spellcheck="false"
+                          placeholder="每行一个私钥，或一组助记词"></textarea>
+              </details>
+              <label>解锁密码（至少 8 位）</label>
+              <input id="importPassword" type="password" autocomplete="off" autocapitalize="none" autocorrect="off"
+                     data-1p-ignore data-lpignore="true" />
+              <div class="ops">
+                <button id="btnImport" class="go">加密并导入</button>
+              </div>
+              <p id="importResult" class="dim" role="status" aria-live="polite"></p>
+            </section>
+
+            <section id="secNewGroup" hidden>
+              <h2>用一条助记词新建账号组</h2>
+              <p class="dim">
+                这里填的是<strong>一整条新组</strong>：会新建一个账号组目录，当前组一个号都不动。
+                主号默认用第一个派生号，也可以自己指定序号。
+              </p>
+              <label for="ngName">新组名称</label
+              ><input id="ngName" placeholder="例如：组2 / 孙总2组" autocomplete="off" />
+              <label for="ngMnemonic">助记词（12 / 24 个单词）</label
+              ><textarea
+                id="ngMnemonic"
+                rows="3"
+                placeholder="只在内存里用，不会明文保存；保存时用下面的密码加密"
+              ></textarea>
+              <div class="row">
+                <div class="fld">
+                  <label for="ngStart">起始序号</label
+                  ><input id="ngStart" type="number" min="0" value="0" />
+                </div>
+                <div class="fld">
+                  <label for="ngCount">派生数量</label
+                  ><input id="ngCount" type="number" min="1" max="500" value="24" />
+                </div>
+                <div class="fld">
+                  <label for="ngMaster">主号序号</label
+                  ><input id="ngMaster" type="number" min="0" value="0" />
+                  <span class="dim" style="font-size: 13px">填 0 = 第一个派生号</span>
+                </div>
+              </div>
+              <label for="ngPw">新组密钥文件密码</label
+              ><input
+                id="ngPw"
+                type="password"
+                autocomplete="off"
+                placeholder="这个新组的密码"
+                data-1p-ignore
+                data-lpignore="true"
+              />
+              <div class="ops">
+                <button id="ngCreate" type="button" class="go">创建账号组</button>
+                <button id="ngCancel" type="button" class="lnk">收起</button>
+              </div>
+              <p id="ngStatus" class="dim"></p>
+            </section>
+          
+          <details id="vaultInfo">
+              <summary>密钥保存在哪里 / 怎么备份</summary>
+              <p id="vaultPath" class="mono"></p>
+              <p class="dim">
+                备份时复制整个数据目录（含 keys.json）。密码丢失无法找回。
+              </p>
+            </details>
+          <section id="pendingBox" hidden>
+              <h2>上一笔交易待确认</h2>
+              <p id="pendingText" class="mono"></p>
+              <p class="dim">
+                已暂停新交易。检查会查询回执；若仍未上链，只重发原交易，不重复签名。
+              </p>
+              <button id="btnRecoverTransaction">检查 / 重发原交易</button>
+              <button id="btnSpeedUpTransaction">加速</button>
+              <button id="btnCancelTransaction">撤回原交易</button>
+              <button id="btnCancelRedeploy" hidden>撤回并重新部署</button>
+            </section>
+          <section id="secImportHelp" hidden>
+            <h2>在终端导入账号</h2>
+            <p class="dim">
+              助记词和私钥只在终端输入，内容不回显。网页不接收助记词、私钥或秘密文件。
+            </p>
+            
+            
+            
+            
+            
+            <div id="legacyHelp" hidden>
+              <summary>从打开命令行到启动、导入账号</summary>
+              <p class="dim">
+                本安装包已经编译好，不需要安装 Go。Windows 双击「1-导入主号.cmd」，macOS 双击「1-导入主号.command」即可，按提示输入密码和助记词。
+              </p>
+              <div class="guide-tabs" role="group" aria-label="选择操作系统">
+                <button
+                  id="guideMacButton"
+                  type="button"
+                  class="on"
+                  aria-pressed="true"
+                >
+                  macOS
+                </button>
+                <button
+                  id="guideWindowsButton"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  Windows · PowerShell
+                </button>
+              </div>
+              <section id="guideMac">
+                <h3>1. 打开终端并进入程序文件夹</h3>
+                <p>
+                  按 Command + 空格，搜索「终端」并打开。在终端输入
+                  <code>cd </code>（后面留一个空格），从 Finder
+                  把账号组文件夹拖进终端，然后按回车。
+                </p>
+                <p class="dim">
+                  拖文件夹，不是拖程序文件；路径中的空格会自动处理。
+                </p>
+                <h3>2. 启动程序</h3>
+                <div class="cmd" id="macStart"></div>
+                <p class="dim">
+                  保持终端开着，程序会打开本地网页。如果已经打开本页，无需重复启动；未自动打开时，复制终端显示的完整链接到浏览器。
+                </p>
+                <h3>3. 再开一个终端窗口，导入账号</h3>
+                <p>
+                  按 Command + N 新建终端窗口，再按第 1
+                  步进入同一个程序文件夹。首次导入设置密钥文件密码，后续使用同一个密码。
+                </p>
+                <label>导入主号 · 只需一个</label>
+                <div class="cmd" id="macMaster"></div>
+                <label>连续导入队员 · 支持多条助记词或私钥</label>
+                <div class="cmd" id="macMember"></div>
+              </section>
+              <section id="guideWindows" hidden>
+                <h3>1. 在程序文件夹打开 PowerShell</h3>
+                <p>
+                  在文件资源管理器中打开存放 tangbot 的账号组文件夹。点击上方地址栏，输入
+                  <code>powershell</code>
+                  并按回车，打开的命令行就位于这个文件夹。
+                </p>
+                <h3>2. 启动程序</h3>
+                <div class="cmd" id="windowsStart"></div>
+                <p class="dim">
+                  保留命令前的
+                  .\，并保持窗口开着。已打开本页时无需重复启动；未自动打开时，复制终端显示的完整链接到浏览器。
+                </p>
+                <h3>3. 再开一个 PowerShell 窗口，导入账号</h3>
+                <p>
+                  在同一个程序文件夹的地址栏再次输入
+                  <code>powershell</code>
+                  并回车。首次导入设置密钥文件密码，后续使用同一个密码。
+                </p>
+                <label>导入主号 · 只需一个</label>
+                <div class="cmd" id="windowsMaster"></div>
+                <label>连续导入队员 · 支持多条助记词或私钥</label>
+                <div class="cmd" id="windowsMember"></div>
+              </section>
+              <h3>4. 按提示输入，再回网页解锁</h3>
+              <ol>
+                <li>
+                  在终端粘贴助记词或私钥，再按回车。输入内容不回显；提交后显示单词数或私钥位数。
+                </li>
+                <li>核对程序显示的钱包地址，输入 y 确认，再填写备注。</li>
+                <li>
+                  连续导入队员时，每次输入一条助记词或私钥；空行回车结束。
+                </li>
+                <li>
+                  回到网页，点「重新读取账号」并解锁。需要同一助记词的更多钱包时，在下方派生。
+                </li>
+              </ol>
+              <p class="dim">
+                下次只需进入程序文件夹、执行第 2
+                步启动，再到网页解锁。退出程序用启动窗口里的 Ctrl + C。
+              </p>
+              <details>
+                <summary>
+                  当前电脑的导入命令 · 自定义目录或程序名称时使用
+                </summary>
+                <p class="dim">
+                  这些命令由正在运行的程序自动生成，每个人看到的路径都不同；它们会使用当前密钥文件。
+                </p>
+                <label>导入主号</label>
+                <div class="cmd" id="cmdMaster"></div>
+                <label>连续导入队员</label>
+                <div class="cmd" id="cmdMember"></div>
+              </details>
+              <label>终端显示示例 · 不会显示实际内容</label>
+              <div class="cmd">
+                助记词或私钥（直接回车结束）: [输入不回显] 已输入助记词：12
+                个单词（内容不显示） 或：已输入私钥：64 位（不含
+                0x，内容不显示） → 地址 0x… 对吗？(y/n): y 备注: 钱包 A
+              </div>
+            </div>
+            <div class="ops">
+              <button id="btnReloadVault">终端导入完成 → 重新读取账号</button>
+            </div>
+          </section>
+
+          
+
+          <div id="setupBody" hidden>
+            <section id="secDerive">
+              <h2>从助记词派生账号</h2>
+              <p class="dim">
+                助记词只发给本机程序（127.0.0.1），加密进密钥文件后不再明文保存；私钥账号不能派生。
+              </p>
+              <div class="seg" id="deriveMode">
+                <button data-v="saved" class="on">用已导入的助记词</button>
+                <button data-v="paste">粘贴助记词</button>
+              </div>
+              <div id="deriveSaved">
+                <p id="noMnemonic" class="dim" hidden>
+                  还没有助记词来源：可以切到「粘贴助记词」直接派生，或在终端导入一条助记词。
+                </p>
+                <div id="deriveBody" hidden>
+                <label for="deriveSource"
+                  >助记词组 · 用备注和已导入地址识别</label
+                ><select id="deriveSource"></select>
+                <div class="row">
+                  <div class="fld">
+                    <label for="deriveStart">起始序号</label
+                    ><input
+                      id="deriveStart"
+                      type="number"
+                      min="0"
+                      max="2147483647"
+                      value="1"
+                    />
+                  </div>
+                  <div class="fld">
+                    <label for="deriveCount">派生数量</label
+                    ><input
+                      id="deriveCount"
+                      type="number"
+                      min="1"
+                      max="500"
+                      value="1"
+                    />
+                  </div>
+                </div>
+                <label for="deriveLabel">新钱包备注前缀</label
+                ><input id="deriveLabel" placeholder="例如：钱包 A" />
+                <label for="derivePassword"
+                  >密钥文件密码 · 用于本机解密并重新加密保存</label
+                >
+                <input
+                  id="derivePassword"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="密钥文件密码"
+                  data-1p-ignore
+                  data-lpignore="true"
+                />
+                <p class="dim">
+                  路径 m/44'/60'/0'/0/i。比如已经导入第 0 个钱包，从 1 开始派生
+                  5 个，就是序号
+                  1–5；重复地址会跳过。新增钱包还需委托、加入名册和授权。
+                </p>
+                <div class="ops">
+                  <button id="btnDeriveSaved" class="go">派生并加密保存</button>
+                </div>
+                <details>
+                  <summary>这组助记词已导入的钱包</summary>
+                  <div class="wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>备注</th>
+                          <th>地址 / 路径</th>
+                        </tr>
+                      </thead>
+                      <tbody id="derivedWallets"></tbody>
+                    </table>
+                  </div>
+                </details>
+              </div>
+              </div>
+              <div id="derivePaste" hidden>
+                <label for="deriveWords">助记词 · 12 或 24 个单词</label>
+                <textarea
+                  id="deriveWords"
+                  rows="3"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  placeholder="word1 word2 word3 …"
+                ></textarea>
+                <div class="row">
+                  <div class="fld">
+                    <label for="pasteStart">起始序号</label>
+                    <input id="pasteStart" type="number" min="0" max="2147483647" value="0" />
+                  </div>
+                  <div class="fld">
+                    <label for="pasteCount">派生数量</label>
+                    <input id="pasteCount" type="number" min="1" max="500" value="1" />
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="fld">
+                    <label for="pasteKind">类型</label>
+                    <select id="pasteKind">
+                      <option value="member">队员</option>
+                      <option value="master">主号</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label for="pasteLabel">备注前缀</label>
+                    <input id="pasteLabel" placeholder="例如：钱包 A" />
+                  </div>
+                </div>
+                <label for="pastePassword">密钥文件密码 · 用于本机加密保存</label>
+                <input
+                  id="pastePassword"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="密钥文件密码"
+                  data-1p-ignore
+                  data-lpignore="true"
+                />
+                <p class="dim">
+                  路径 m/44'/60'/0'/0/i；已导入过的地址会跳过；新增账号还需委托、加入名册和授权。
+                </p>
+                <div class="ops">
+                  <button id="btnDeriveMnemonic" class="go">派生并加密保存</button>
+                </div>
+                <div id="deriveResult" class="dim" hidden></div>
+              </div>
+            </section>
+
+            <section>
+              <h2 id="secContract">合约</h2>
+              <div class="ops"><button id="btnAutoDeploy" class="go">一键创建合约（推荐）</button></div>
+              <p class="dim">
+                第一次使用点这个：程序用你的主号自动部署一份合约并连接，不用填地址。
+                部署要花 Gas。小号上级固定为本组主号（之后不可改）。
+              </p>
+              <p class="dim">已经有合约，或者别人给了你地址，用下面这一栏手动载入：</p>
+              <input
+                id="inContract"
+                class="mono"
+                placeholder="0x…"
+                spellcheck="false"
+              />
+              <div class="ops">
+                <button id="btnAttach" class="go">载入</button>
+                <button id="btnLock">上锁</button>
+                <button id="btnBackup" class="lnk">备份加密账号文件</button>
+                <button id="btnRestore" class="lnk">从备份恢复</button>
+                <input id="restoreFile" type="file" accept=".json,application/json" hidden />
+              </div>
+              <p class="dim">载入或部署成功后会自动保存，下次解锁自动连接。</p>
+              <div id="deployBox">
+                <label>新部署一个 · 小号上级固定为本组主号（不可改；主号需先手动绑定上级）</label>
+                <input
+                  id="inShifu"
+                  class="mono"
+                  placeholder="本组主号"
+                  spellcheck="false"
+                  readonly
+                />
+                <div class="ops">
+                  <button id="btnDeploy">部署</button>
+                  <button id="btnDeployForce" class="lnk">强制重新部署</button>
+                </div>
+              </div>
+              <div class="addrs" id="cfgBox" hidden></div>
+            </section>
+
+            <section>
+              <h2 id="secAccounts">账号设置</h2>
+              <p class="dim">
+                主号在最前，其余按本地添加顺序显示。改名会重新加密保存到密钥文件。
+              </p>
+              <div class="picked" id="delegateSelection">
+                <span id="delegateCount">已选 0 个</span>
+                <button class="lnk" id="delegateAll">全选</button>
+                <button class="lnk" id="delegateNone">清空</button>
+                <span>账号序号</span>
+                <input type="number" id="delegateFrom" value="1" min="1" aria-label="起始账号序号" />
+                <span>至</span>
+                <input type="number" id="delegateTo" value="40" min="1" aria-label="结束账号序号" />
+                <button class="lnk" id="delegateRange">选择范围</button>
+              </div>
+              <div class="ops" id="prepOps">
+                <button id="btnDelegate" class="go">① 委托选中账号</button>
+                <button id="btnDelegateAll">委托全部账号</button>
+                <button id="btnRevokeDelegate">取消选中账号委托</button>
+                <button id="btnRoster">② 选中账号加入名册</button>
+                <button id="btnRosterAll">全部账号加入名册</button>
+                <button id="btnPrepare">③ 选中账号绑定上级 + 授权</button>
+                <button id="btnDeletePicked" class="lnk">删除选中账号</button>
+                <button id="btnMentors" class="lnk">刷新上级信息</button>
+                <button id="btnBindCheck" class="lnk">检查绑定</button>
+              </div>
+              <p class="dim">
+                先勾选账号，再点上面的①②③。序号包含主号；主号只有勾选且开启参赛时才加入名册。
+              </p>
+              <details id="seatDetails">
+                <summary id="seatSummary">账号列表（点开勾选）</summary>
+<div class="wrap" id="seatWrap" hidden>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>序号 / 账号</th>
+                      <th>身份</th>
+                      <th>在名册</th>
+                      <th>已委托</th>
+                      <th>待 Mint</th>
+                      <th class="mentor">链上上级</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="seatRows"></tbody>
+                </table>
+              </div>
+              </details>
+            </section>
+
+            <section>
+              <h2 id="secParams">参赛设置</h2>
+              <label class="chk"
+                ><input type="checkbox" id="cbMasterPlays" checked />
+                主号参加比赛</label
+              >
+              <p class="dim">
+                关闭后，主号只付
+                gas、补币和收款。开启后需将主号加入名册；已在名册的号无需重复加入。
+              </p>
+              <h2 id="secAbout">版本与更新</h2>
+              <p class="dim">当前版本 <span id="appVersion">—</span></p>
+              <button id="btnCheckUpdate" type="button">检查更新</button>
+              <p class="dim">
+                点「检查更新」会真的读取版本清单：电脑版发现新版可直接下载替换并自动重启；
+                安卓版会打开安装包下载。
+              </p>
+              <span id="settingsStatus" class="dim">设置自动保存到本机</span>
+            </section>
+          </div>
+        </div>
+        <div id="tab-server" hidden>
+          <div class="sp-page">
+            <div id="spSetupView">
+              <section class="panel sp-panel">
+                <div class="sp-head">
+                  <div>
+                    <h2 class="sp-h2">服务器操作面板</h2>
+                    <p class="sp-lead">先完成设置并部署；以后打开会直接显示服务器列表和本地账号组列表。账号解锁密码只在本次校验时使用，不保存在本机。</p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">1. 服务器</h2>
+                <div id="spServerPickWrap" class="sp-field" hidden>
+                  <label for="spServerPick">已有服务器</label>
+                  <select id="spServerPick" class="sp-input"></select>
+                  <p class="sp-hint">保存了多台服务器时在这里选择；也可以点下面的“添加服务器”。</p>
+                </div>
+                <div id="spServerOnlyWrap" class="sp-existing" hidden>
+                  <span class="dim">服务器：</span><b id="spServerOnlyHost" class="sp-mono"></b>
+                  <button type="button" id="spAddServerOne" class="sp-link">＋ 添加服务器</button>
+                  <button type="button" id="spBackToExisting" class="sp-link" hidden>返回已有服务器</button>
+                </div>
+                <div id="spServerNewWrap">
+                  <label for="spServerHost">服务器 IP</label>
+                  <input id="spServerHost" class="sp-input" placeholder="例如 47.254.252.192" autocomplete="off" spellcheck="false" />
+                  <button type="button" id="spAliyunBtn" class="sp-link sp-aliyun">第一次使用？点这里创建你的第1台服务器。</button>
+                </div>
+                <div class="sp-grid">
+                  <div class="sp-field">
+                    <label for="spServerPassword">服务器密码（SSH）</label>
+                    <div class="sp-secret">
+                      <input id="spServerPassword" type="password" autocomplete="new-password" data-lpignore="true" spellcheck="false" />
+                      <button type="button" class="sp-eye" data-eye="spServerPassword" title="查看密码">👁</button>
+                    </div>
+                    <p class="sp-hint">首次安装本机公钥时使用；装好后用公钥登录。Alibaba Cloud 轻量应用服务器默认用户为 root。</p>
+                  </div>
+                  <div class="sp-field">
+                    <label class="sp-check sp-remember"><input type="checkbox" id="spRememberPassword" /> 记住服务器密码（仅保存在本机）</label>
+                    <p class="sp-hint">不勾选时只保留在当前这次运行内存里；账号解锁密码永远不保存在本机。</p>
+                  </div>
+                </div>
+                <details class="sp-advanced">
+                  <summary>高级</summary>
+                  <div class="sp-grid">
+                    <div class="sp-field">
+                      <label for="spServerUser">SSH 用户</label>
+                      <input id="spServerUser" class="sp-input" placeholder="root" autocomplete="off" />
+                    </div>
+                    <div class="sp-field">
+                      <label for="spDailyAt">每日自动开跑时间（UTC+8）</label>
+                      <input id="spDailyAt" class="sp-input" placeholder="01:00" autocomplete="off" />
+                    </div>
+                  </div>
+                </details>
+                <div class="sp-actions">
+                  <button type="button" id="spProbeBtn">检测连接</button>
+                  <span id="spProbeStatus" class="sp-dim"></span>
+                </div>
+                <pre id="spProbeOutput" class="sp-log" hidden></pre>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">2. 本机公钥</h2>
+                <div class="sp-path-row">
+                  <input id="spPublicKey" class="sp-input sp-mono" readonly placeholder="点击下面链接获取" spellcheck="false" />
+                  <button type="button" id="spCopyKeyBtn" class="sp-icon-btn" title="复制公钥">复制</button>
+                </div>
+                <div class="sp-inline">
+                  <button type="button" id="spGetKeyBtn" class="sp-link">不知道怎么获取？点这里获取。</button>
+                </div>
+                <p class="sp-hint" id="spKeyPath"></p>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">3. 账户组</h2>
+                <label for="spGroupsRoot">本地账户组路径</label>
+                <div class="sp-path-row">
+                  <input id="spGroupsRoot" class="sp-input sp-mono" spellcheck="false" autocomplete="off" />
+                  <button type="button" id="spLoadGroupsBtn">读取</button>
+                </div>
+                <div class="sp-group-picker">
+                  <button type="button" id="spGroupToggle" class="sp-dropdown-btn" aria-expanded="false">
+                    <span id="spGroupSummary">请选择账号组</span><span class="sp-caret">▾</span>
+                  </button>
+                  <div id="spGroupMenu" class="sp-dropdown-menu" hidden>
+                    <label class="sp-check sp-all"><input type="checkbox" id="spGroupAll" /> 全选</label>
+                    <div id="spGroupOptions" class="sp-group-options"></div>
+                    <div id="spGroupEmpty" class="sp-dim" hidden>这个路径下没有找到账号组</div>
+                  </div>
+                </div>
+                <div class="sp-inline sp-group-tools">
+                  <button type="button" id="spNewGroupBtn" class="sp-link">＋ 新建账号组</button>
+                  <button type="button" id="spImportGroupsBtn" class="sp-link" hidden>导入所选组到本机</button>
+                  <span id="spGroupsStatus" class="sp-dim"></span>
+                </div>
+                <div id="spNewGroupRow" class="sp-path-row" hidden>
+                  <input id="spNewGroupName" class="sp-input" placeholder="新账号组名称" autocomplete="off" />
+                  <button type="button" id="spNewGroupCreate">创建</button>
+                  <button type="button" id="spNewGroupCancel" class="sp-link">取消</button>
+                </div>
+                <p class="sp-hint">可多选，也可只选一个。主账号组会上传到服务器的 main 组，其他选中组保留原组名；未选中的现有服务器账号组会被移到 disabled-groups 停用，不会直接删除。</p>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">4. 账户解锁密码</h2>
+                <div class="sp-secret-row">
+                  <input id="spUnlockPassword" type="password" autocomplete="new-password" data-lpignore="true" spellcheck="false" placeholder="账号组的解锁密码" />
+                  <button type="button" class="sp-eye" data-eye="spUnlockPassword" title="查看密码">👁</button>
+                  <button type="button" id="spVerifyUnlockBtn">验证解锁密码</button>
+                  <button type="button" id="spUnlockResetBtn" class="sp-link" hidden>重新填写</button>
+                </div>
+                <p class="sp-hint">先验证能否解锁选中的账号组；验证通过后，部署时才会把该密码上传到服务器的独立文件 <code>/opt/tangbot/secrets/unlock.secret</code>（不在账号组目录），本机不保存。</p>
+                <div id="spUnlockStatus" class="sp-status" role="status"></div>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">5. 机器人自动推送</h2>
+                <button type="button" id="spBotGuideBtn" class="go sp-guide-btn">第一次使用，点击这里开始创建bot。</button>
+                <div class="sp-grid sp-bot-grid">
+                  <div class="sp-bot-col">
+                    <h3 class="sp-h3">DeBox</h3>
+                    <label for="spDeboxKey">App Key</label>
+                    <div class="sp-secret">
+                      <input id="spDeboxKey" type="password" autocomplete="off" data-lpignore="true" spellcheck="false" />
+                      <button type="button" class="sp-eye" data-eye="spDeboxKey" title="查看">👁</button>
+                    </div>
+                    <label for="spDeboxChat">接收私聊的用户 ID</label>
+                    <input id="spDeboxChat" class="sp-input" autocomplete="off" spellcheck="false" placeholder="接收消息的 DeBox 用户 ID" />
+                    <p class="sp-hint">DeBox 通知固定使用私聊（private），不会发送到群聊。</p>
+                  </div>
+                  <div class="sp-bot-col">
+                    <h3 class="sp-h3">Telegram</h3>
+                    <label for="spTgToken">Bot Token</label>
+                    <div class="sp-secret">
+                      <input id="spTgToken" type="password" autocomplete="off" data-lpignore="true" spellcheck="false" />
+                      <button type="button" class="sp-eye" data-eye="spTgToken" title="查看">👁</button>
+                    </div>
+                    <label for="spTgChat">Chat ID</label>
+                    <input id="spTgChat" class="sp-input" autocomplete="off" spellcheck="false" />
+                  </div>
+                </div>
+                <div class="sp-actions">
+                  <button type="button" id="spBotTestBtn">测试推送</button>
+                  <span id="spBotStatus" class="sp-dim"></span>
+                </div>
+                <p class="sp-hint">可以填 DeBox、Telegram 中的一个或两个；留空的那一侧不会启用。服务器会在每日任务开始、完成或失败时推送。</p>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">6. 结果保存与部署</h2>
+                <label for="spResultsDir">拉取服务器记录的结果时保存到</label>
+                <input id="spResultsDir" class="sp-input sp-mono" spellcheck="false" />
+                <p class="sp-hint" id="spDownloadsHint"></p>
+                <div class="sp-actions">
+                  <button type="button" id="spSaveBtn">保存设置</button>
+                  <button type="button" id="spDeployBtn" class="go">保存并部署</button>
+                  <button type="button" id="spCancelEditBtn" class="sp-link" hidden>返回服务器列表</button>
+                </div>
+                <div id="spDeployLogWrap" hidden>
+                  <label id="spDeployLogLabel">部署日志</label>
+                  <pre id="spDeployLog" class="sp-log"></pre>
+                </div>
+              </section>
+            </div>
+
+            <div id="spDashView" hidden>
+              <section class="panel sp-panel">
+                <div class="sp-head">
+                  <h2 class="sp-h2">服务器列表</h2>
+                  <button type="button" id="spAddServerBtn">＋ 添加服务器</button>
+                </div>
+                <div id="spDashServerPickWrap" class="sp-field" hidden>
+                  <label for="spDashServerPick">当前服务器</label>
+                  <select id="spDashServerPick" class="sp-input"></select>
+                </div>
+                <div id="spServerCards"></div>
+              </section>
+
+              <section class="panel sp-panel">
+                <div class="sp-head">
+                  <h2 class="sp-h2">本地账户组</h2>
+                  <button type="button" id="spDashRefreshGroups">刷新</button>
+                </div>
+                <div class="sp-path-row">
+                  <input id="spDashGroupsRoot" class="sp-input sp-mono" spellcheck="false" />
+                  <button type="button" id="spDashLoadGroups">读取</button>
+                </div>
+                <div id="spLocalGroups"></div>
+                <div class="sp-inline">
+                  <button type="button" id="spDashNewGroupBtn" class="sp-link">＋ 新建账号组</button>
+                </div>
+                <div id="spDashNewGroupRow" class="sp-path-row" hidden>
+                  <input id="spDashNewGroupName" class="sp-input" placeholder="新账号组名称" autocomplete="off" />
+                  <button type="button" id="spDashNewGroupCreate">创建</button>
+                  <button type="button" id="spDashNewGroupCancel" class="sp-link">取消</button>
+                </div>
+              </section>
+
+              <section class="panel sp-panel">
+                <h2 class="sp-h2">结果保存</h2>
+                <div class="sp-field">
+                  <label for="spDashResultsDir">拉取服务器结果时保存到</label>
+                  <div class="sp-path-row">
+                    <input id="spDashResultsDir" class="sp-input sp-mono" spellcheck="false" />
+                    <button type="button" id="spDashSaveResults">保存</button>
+                  </div>
+                  <p class="sp-hint" id="spDashDownloadsHint"></p>
+                </div>
+              </section>
+
+              <section class="panel sp-panel" id="spOutputPanel" hidden>
+                <div class="sp-head">
+                  <h2 class="sp-h2" id="spOutputTitle">操作输出</h2>
+                  <button type="button" id="spOutputClose" class="sp-link">收起</button>
+                </div>
+                <pre id="spOutput" class="sp-log"></pre>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="console" aria-label="执行日志">
+        <div class="console-head">
+          <span class="console-dot"></span>
+          <h2>执行日志</h2>
+          <span class="console-tag">LIVE CONSOLE</span>
+        </div>
+        <div class="console-status">
+          <span>&gt;_</span><span id="consoleStatus">等待连接本地程序…</span>
+        </div>
+        <div class="console-tools">
+          <label
+            ><input id="logFollow" type="checkbox" checked /> 跟随最新</label
+          ><button id="btnLogPause" type="button">暂停显示</button><button id="btnDiag" type="button">复制诊断</button>
+        </div>
+        <div id="log" role="log" aria-label="执行日志内容"></div>
+        <div class="console-foot">
+          <span id="logCount">0 条记录</span><span>LOCAL SESSION</span>
+        </div>
+      </aside>
+    </main>
+    <dialog id="deleteSeatsDialog">
+      <form method="dialog" class="upd">
+        <h3>批量删除本机账号</h3>
+        <p class="dim">主号默认不勾选；有 fLGNS 余额的号会被拦下。</p>
+        <div class="ops">
+          <button type="button" id="delSeatsAll" class="lnk">全选（不含主号）</button>
+          <button type="button" id="delSeatsNone" class="lnk">清空</button>
+          <span id="delSeatsCount" class="dim">已选 0 个</span>
+        </div>
+        <div id="delSeatsList" style="max-height:45vh;overflow:auto;line-height:1.9"></div>
+        <div class="ops">
+          <button type="button" id="delSeatsGo" class="go">删除选中</button>
+          <button type="button" id="delSeatsCancel" class="lnk">取消</button>
+        </div>
+        <div id="delSeatsStatus" class="dim"></div>
+      </form>
+    </dialog>
+    <dialog id="updateDialog">
+      <form method="dialog" class="upd">
+        <h3>发现新版本 <span id="updLatest"></span></h3>
+        <p class="dim">当前版本 <span id="updCurrent"></span></p>
+        <div id="updChanges" class="upd-changes"></div>
+        <div id="updProgress" hidden>
+          <progress id="updBar" max="100" value="0"></progress>
+          <div class="dim" id="updText"></div>
+        </div>
+        <div class="ops">
+          <button type="button" id="updApply" class="go">下载并安装</button>
+          <button type="button" id="updClose" class="lnk">以后再说</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="passwordDialog">
+      <form method="dialog">
+        <label id="passwordPrompt" for="deletePassword"
+          >输入密钥文件密码以确认删除</label
+        >
+        <input id="deletePassword" type="password" autocomplete="off" />
+        <div class="ops">
+          <button type="button" value="cancel" onclick="this.closest('dialog').close('cancel')">取消</button
+          ><button id="passwordConfirm" value="confirm">确认删除</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="appModal" class="app-modal" hidden>
+      <div class="app-modal-card" role="dialog" aria-modal="true">
+        <p id="appModalText"></p>
+        <div class="ops">
+          <button id="appModalNo" type="button">取消</button>
+          <button id="appModalYes" type="button" class="go">确定</button>
+        </div>
+      </div>
+    </div>
+    <div id="topupModal" class="app-modal" hidden>
+      <div class="app-modal-card topup-card" role="dialog" aria-modal="true">
+        <h3>余额不足，需要补币</h3>
+        <p id="topupText"></p>
+        <img id="topupQr" alt="补币二维码" />
+        <p id="topupAddr" class="topup-addr"></p>
+        <div class="ops">
+          <button id="topupStop" type="button">停止顺次代打</button>
+          <button id="topupOk" type="button" class="go">已补足，继续</button>
+        </div>
+      </div>
+    </div>
+    <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
+    <div id="copyNotice" class="copy-notice" role="status" aria-live="polite" hidden></div>
+    <script src="app.js"></script>
+    <script src="serverpanel.js"></script>
+  </body>
+</html>

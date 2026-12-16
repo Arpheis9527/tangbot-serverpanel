@@ -1,0 +1,27 @@
+{
+  "versionCode": 100,
+  "versionName": "0.1.0",
+  "notes": "TangBot 服务器面板 v0.1.0（独立程序）",
+  "changes": [
+    {
+      "kind": "新程序",
+      "text": "服务器操作面板从本地 TangBot 拆出为独立程序，包含本地“开始/设置”全部功能，并新增服务器管理页。"
+    },
+    {
+      "kind": "独立",
+      "text": "独立数据目录（data-serverpanel / TangBotServerPanel）、独立本地端口 8979、独立桌面快捷方式、独立更新通道。"
+    },
+    {
+      "kind": "服务器",
+      "text": "支持 SSH 部署带 systemd 限制和守护的 TangBot，账号组选择/导入、解锁口令内存校验、DeBox 私密推送（固定 private）与结果拉取。"
+    }
+  ],
+  "intel": {
+    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.0/TangBotServerPanel-mac-amd64",
+    "sha256": "9cfeb7e8c5df7f326b0ede814a1431a64035b7903f3c3dea684356d11d96ccaa"
+  },
+  "arm": {
+    "url": "https://github.com/Arpheis9527/tangbot-serverpanel/releases/download/v0.1.0/TangBotServerPanel-mac-arm64",
+    "sha256": "d77a04962951494e1bd395b26227919633f76eb1a316b3ebda0014e42bc22fe9"
+  }
+}

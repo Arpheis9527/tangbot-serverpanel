@@ -1,0 +1,447 @@
+/* 服务器操作面板（与本地界面同一主题） */
+.sp-page {
+  container-type: inline-size;
+  padding-bottom: 8px;
+}
+.sp-panel {
+  margin-top: 14px;
+}
+.sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-h2 {
+  margin: 0 0 12px !important;
+  font-size: 19px !important;
+  line-height: 1.35 !important;
+  color: var(--jade) !important;
+  letter-spacing: 0.04em;
+}
+.sp-head .sp-h2 {
+  margin-bottom: 0 !important;
+}
+.sp-h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.sp-lead {
+  margin: 8px 0 0;
+  line-height: 1.7;
+  color: var(--dim);
+}
+.sp-page label {
+  display: block;
+  color: var(--dim);
+  font-weight: 700;
+  margin: 14px 0 6px;
+}
+.sp-page label.sp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+  font-weight: 600;
+  color: var(--dim);
+  cursor: pointer;
+}
+.sp-page label.sp-check input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+.sp-page label.sp-remember {
+  margin-top: 8px;
+}
+.sp-field {
+  margin-top: 2px;
+}
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+}
+.sp-grid > .sp-full {
+  grid-column: 1 / -1;
+}
+.sp-input,
+.sp-page textarea {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: 500 15px/1.5 var(--sans) !important;
+  border: 1px solid var(--line) !important;
+  box-sizing: border-box;
+}
+.sp-mono {
+  font-family: var(--mono) !important;
+  font-size: 13px !important;
+}
+.sp-secret {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.sp-secret .sp-input {
+  flex: 1;
+  min-width: 0;
+}
+.sp-eye,
+.sp-icon-btn {
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+  color: var(--jade) !important;
+  cursor: pointer;
+  flex: none;
+}
+.sp-eye:hover,
+.sp-icon-btn:hover {
+  border-color: var(--jade) !important;
+}
+.sp-path-row,
+.sp-secret-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.sp-path-row > .sp-input,
+.sp-secret-row > input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.sp-secret-row > .sp-eye,
+.sp-secret-row > button {
+  flex: none;
+}
+.sp-inline {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.sp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.sp-page .sp-link,
+.sp-guide-btn {
+  cursor: pointer;
+}
+.sp-page .sp-link {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--jade) !important;
+  padding: 4px 0 !important;
+  min-height: 0 !important;
+  font-weight: 700;
+  text-align: left;
+}
+.sp-page .sp-link:hover {
+  color: var(--ink) !important;
+  border-color: transparent !important;
+}
+.sp-aliyun {
+  display: inline-block;
+  margin-top: 6px;
+}
+.sp-helper-btn {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--jade) !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.sp-helper-btn:hover {
+  color: var(--ink) !important;
+}
+.sp-guide-btn {
+  margin-top: 4px;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 800;
+}
+.sp-hint {
+  margin: 6px 0 0;
+  color: var(--faint);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.sp-dim {
+  color: var(--faint);
+  font-size: 13px;
+}
+.sp-status {
+  min-height: 20px;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.sp-ok {
+  color: #a7e5a0 !important;
+}
+.sp-err {
+  color: var(--red) !important;
+}
+.sp-existing {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+}
+.sp-advanced {
+  margin-top: 14px;
+  border-top: 1px solid var(--line-2);
+}
+.sp-advanced summary {
+  font-size: 15px;
+  padding: 12px 0;
+}
+.sp-group-picker {
+  position: relative;
+  margin-top: 8px;
+}
+.sp-dropdown-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  min-height: 44px;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--line) !important;
+  cursor: pointer;
+  color: var(--ink) !important;
+}
+.sp-dropdown-btn[aria-expanded="true"] {
+  border-color: var(--jade) !important;
+}
+.sp-caret {
+  color: var(--faint);
+  font-size: 12px;
+  margin-left: 10px;
+}
+.sp-dropdown-menu {
+  position: absolute;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  background: rgba(9, 27, 30, 0.98);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  max-height: 320px;
+  overflow: auto;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.sp-group-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+.sp-page .sp-all {
+  margin: 0 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-2);
+}
+.sp-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 0;
+  color: var(--dim);
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-option input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+}
+.sp-option-detail {
+  color: var(--faint);
+  font-size: 11px;
+  margin-left: auto;
+}
+.sp-log {
+  background: #061010 !important;
+  color: #b8e6d1 !important;
+  border: 1px solid #1c3b3a;
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 380px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.65 var(--mono) !important;
+  margin: 8px 0 0;
+}
+.sp-page code {
+  color: var(--jade);
+  background: rgba(247, 207, 138, 0.08);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.sp-mt {
+  margin-top: 8px !important;
+}
+.sp-bot-grid {
+  margin-top: 12px;
+  align-items: start;
+}
+.sp-bot-col {
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 2px 14px 14px;
+  background: rgba(255, 241, 210, 0.02);
+}
+.sp-bot-col h3 {
+  margin-top: 12px;
+}
+.sp-card-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.sp-card {
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: rgba(255, 241, 210, 0.025);
+}
+.sp-card.active {
+  border-color: var(--jade);
+}
+.sp-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sp-card-host {
+  font: 700 17px/1.4 var(--mono);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.sp-card-meta {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+.sp-card-meta span + span::before {
+  content: " · ";
+  color: var(--faint);
+}
+.sp-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sp-card-actions button {
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.sp-local-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sp-local-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.sp-local-group b {
+  color: var(--ink);
+}
+.sp-local-group .sp-dim {
+  margin-left: auto;
+}
+.sp-empty {
+  color: var(--faint);
+  padding: 10px 0;
+}
+.sp-ok-text {
+  color: #a7e5a0;
+  font-size: 13px;
+}
+.sp-err-text {
+  color: var(--red);
+  font-size: 13px;
+}
+@container (max-width: 760px) {
+  .sp-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-bot-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .sp-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-bot-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-secret-row {
+    flex-wrap: wrap;
+  }
+  .sp-secret-row > button {
+    flex: 1 1 auto;
+  }
+}
+
+/* 独立服务器面板：横幅、标签栏、状态条必须在滚动内容之上，
+   避免 body 的 grid 布局在「无本地账号 + 合约待公布」时把标签栏裁掉。 */
+body {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100vh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding-top: 0 !important;
+}
+body > .game-banner,
+body > header,
+body > .status-bar {
+  flex: 0 0 auto;
+  position: static !important;
+}
+body > main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}

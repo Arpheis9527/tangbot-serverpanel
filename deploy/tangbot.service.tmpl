@@ -1,0 +1,39 @@
+[Unit]
+Description=TangBot Anubis bot (server mode)
+Documentation=https://github.com/Arpheis9527/tangbot
+After=network-online.target
+Wants=network-online.target
+# 崩溃后无限重启，不进入 failed 状态
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=tangbot
+Group=tangbot
+WorkingDirectory=/opt/tangbot
+Environment=TZ=Asia/Shanghai
+Environment=GODEBUG=madvdontneed=1
+ExecStart=/opt/tangbot/tangbot -server \
+  -keys /opt/tangbot/data/@@GROUP@@/keys.json \
+  -password-file /opt/tangbot/data/@@GROUP@@/.secret \
+  -daily-at @@AT@@ \
+  -addr 127.0.0.1:8910
+
+Restart=always
+RestartSec=3
+TimeoutStopSec=25
+KillSignal=SIGTERM
+
+# 加固：只读系统、独立 tmp、不提权
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/tangbot
+RestrictSUIDSGID=true
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

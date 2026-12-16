@@ -1,0 +1,11 @@
+[Unit]
+Description=Run TangBot guard every 2 minutes
+
+[Timer]
+OnCalendar=*:0/2
+AccuracySec=5s
+Persistent=false
+Unit=tangbot-guard.service
+
+[Install]
+WantedBy=timers.target

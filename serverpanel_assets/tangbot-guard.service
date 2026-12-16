@@ -1,0 +1,9 @@
+[Unit]
+Description=TangBot health and memory guard
+After=tangbot.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tangbot-guard.sh
+TimeoutStartSec=30
+Nice=10

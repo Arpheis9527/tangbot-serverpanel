@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>凌烟阁决</title>
+  <defs>
+    <linearGradient id="seal" x2=".25" y2="1">
+      <stop stop-color="#ce4421"/><stop offset=".54" stop-color="#9e2015"/><stop offset="1" stop-color="#500e12"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2="0" y2="1">
+      <stop stop-color="#fff9c7"/><stop offset=".55" stop-color="#ffdf83"/><stop offset="1" stop-color="#f8ad3d"/>
+    </linearGradient>
+  </defs>
+  <rect x=".8" y=".8" width="62.4" height="62.4" rx="13" fill="url(#seal)" stroke="#5b130d" stroke-width="1.6"/>
+  <path fill="url(#leaf)" d="M32 4l5 9q9 5 20 2-4 8-13 9l-12-5-12 5Q11 23 7 15q11 3 20-2z
+    M32 24q16 7 29 4-6 9-16 9H19Q9 37 3 28q13 3 29-4z
+    M15 40h7v10q-4 2-10 2zM49 40h-7v10q4 2 10 2z
+    M32 39l6 8-6 8-6-8z
+    M9 55l16-2 4 5H14zM55 55l-16-2-4 5h15z"/>
+</svg>

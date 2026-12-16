@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TangBot · 机器人创建与推送教程</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07130f;
+        --panel: #0d211b;
+        --line: #1f3d32;
+        --ink: #eff7e9;
+        --dim: #a7bcae;
+        --faint: #7e9a8b;
+        --jade: #78e0b0;
+        --gold: #f7cf8a;
+        --red: #ff9b8a;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(120, 224, 176, 0.08), transparent 38rem),
+          var(--bg);
+        color: var(--ink);
+        font: 16px/1.8 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 34px 20px 70px; }
+      h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 0.02em; }
+      h2 { margin: 34px 0 12px; font-size: 22px; color: var(--jade); }
+      h3 { margin: 22px 0 8px; font-size: 18px; }
+      p { margin: 9px 0; color: var(--dim); }
+      a { color: var(--jade); }
+      a:hover { color: var(--ink); }
+      .lead { margin: 0 0 20px; color: var(--dim); }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin: 14px 0;
+      }
+      .note { color: var(--faint); font-size: 14px; }
+      .warn {
+        border-color: rgba(247, 207, 138, 0.45);
+        background: rgba(247, 207, 138, 0.07);
+      }
+      .warn strong { color: var(--gold); }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.92em;
+        color: var(--gold);
+        background: rgba(247, 207, 138, 0.08);
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+      pre {
+        margin: 10px 0;
+        padding: 12px;
+        border-radius: 10px;
+        overflow: auto;
+        background: #05100d;
+        border: 1px solid #1a3329;
+        color: #c8eedb;
+        font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      ol, ul { padding-left: 1.4em; color: var(--dim); }
+      li { margin: 7px 0; }
+      .kicker {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 3px 9px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--faint);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+      }
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin: 12px 0 4px;
+        font-size: 14px;
+      }
+      .toc a { color: var(--gold); text-decoration: none; }
+      .toc a:hover { text-decoration: underline; }
+      footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--faint); font-size: 13px; }
+      @media (max-width: 640px) {
+        .wrap { padding: 24px 14px 50px; }
+        h1 { font-size: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="kicker">TANGBOT · BOT GUIDE</div>
+      <h1>机器人创建与推送教程</h1>
+      <p class="lead">
+        在 TangBot 的“服务器操作面板”里，机器人推送是可选的。只要填写 DeBox 或 Telegram 的一组配置，就能让服务器在每日任务开始、完成或失败时发送消息。
+        下面先从最简单的 DeBox 开始；Telegram、域名和反向代理作为补充说明。
+      </p>
+      <div class="toc">
+        <a href="#debox">DeBox</a>
+        <a href="#telegram">Telegram</a>
+        <a href="#domain">域名与反向代理（可选）</a>
+        <a href="#faq">常见问题</a>
+      </div>
+
+      <section id="debox">
+        <h2>一、DeBox 机器人（推荐，简单推送不需要域名）</h2>
+        <p>
+          DeBox 的 BotMother 可以在手机 App 里创建机器人。创建完成后，你会得到 <strong>App Key</strong>（用于通过开放 API 发消息）和 App Secret。
+          TangBot 的简单推送只需要 App Key；App Secret 请自己妥善保存，不要填进面板，也不要发给别人。
+        </p>
+        <div class="panel">
+          <h3>创建步骤</h3>
+          <ol>
+            <li>打开 DeBox App，进入 <strong>朋友 → AI 助手 → BotMother</strong>，点开与 BotMother 的聊天。</li>
+            <li>在聊天里打开指令菜单（或直接输入命令），先发送 <code>/start</code> 查看帮助。也可以使用官方深链：
+              <a href="https://m.debox.pro/user/chat?id=u7ooqdjt&amp;start=" target="_blank" rel="noopener">https://m.debox.pro/user/chat?id=u7ooqdjt&amp;start=</a>
+              （官方 BotMother 地址：<code>0xda521900ac9dfeff8a8e692bb627ff8cd80a7b28</code>）。
+            </li>
+            <li>发送 <code>/newbot</code>，按 BotMother 的提示填写机器人名称、简介、头像等信息，完成创建。需要修改时可用 <code>/mybots</code> 管理；同一 DeBox 账号最多创建 5 个机器人。</li>
+            <li>在机器人管理页找到 <strong>App Key</strong>，复制后准备填入 TangBot 面板的 “DeBox App Key”。</li>
+            <li>想改变机器人的显示名、头像或命令菜单，可以在 BotMother 的机器人管理里编辑。官方会有调整，以页面提示为准。</li>
+          </ol>
+          <p class="note">
+            官方文档：<a href="https://docs.debox.pro/APIs/BotGuide" target="_blank" rel="noopener">https://docs.debox.pro/APIs/BotGuide</a>
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>接收私聊的用户 ID 怎么填</h3>
+          <ul>
+            <li>TangBot 面板的 DeBox 通知固定使用<strong>私聊（private）</strong>，不会发到群聊。</li>
+            <li>在面板里把 “接收私聊的用户 ID” 填为接收消息的 DeBox 用户 ID（对方或你自己的用户 ID 字符串）。消息不会打扰群成员。</li>
+            <li>不确定时，先填好 App Key 和用户 ID，点 TangBot 的“测试推送”验证；测试成功后再保存并部署。</li>
+          </ul>
+          <p class="note">
+            面板中的 “接收私聊的用户 ID” 就是开放 API 的 <code>chat_id</code>。TangBot 简单推送调用的是机器人的发消息接口（<code>sendMessage</code>），因此不需要配置 Webhook、公网地址或域名。
+          </p>
+        </div>
+
+        <div class="panel warn">
+          <p><strong>安全提示：</strong>App Key 相当于机器人的发消息凭据。不要把 App Key、App Secret 发到公网群、截图里或仓库里。若认为泄漏，立即在 DeBox/BotMother 侧重置。</p>
+        </div>
+      </section>
+
+      <section id="telegram">
+        <h2>二、Telegram 机器人（可选）</h2>
+        <p>Telegram 使用 BotFather 创建机器人，再把 Bot Token 和接收消息的 Chat ID 填进 TangBot 面板。</p>
+        <div class="panel">
+          <h3>创建步骤</h3>
+          <ol>
+            <li>在 Telegram 里搜索并打开 <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>（官方机器人）。</li>
+            <li>发送 <code>/newbot</code>，按提示填写机器人名称和用户名。用户名需要以 <code>bot</code> 结尾。创建成功后会收到一段 <strong>Bot Token</strong>，把它填进面板的 “Telegram Bot Token”。</li>
+            <li>打开你刚创建的机器人，发送任意一条消息（例如 <code>/start</code>）。这一步是为了让 Telegram 有会话可以读取。</li>
+            <li>获取 Chat ID：在浏览器打开
+              <code>https://api.telegram.org/bot&lt;你的Token&gt;/getUpdates</code>
+              找到返回结果里 <code>chat.id</code> 的数值，填入面板的 “Telegram Chat ID”。
+              私聊时通常是你的用户数字 ID；群聊时是负数形式的群 ID。不要把 Token 分享到群里。</li>
+            <li>如果是群聊：把机器人加入群，给机器人发言权限，先发一条消息，再用 <code>getUpdates</code> 查群 Chat ID（负数）。</li>
+          </ol>
+          <p class="note">
+            Telegram Bot API 文档：<a href="https://core.telegram.org/bots" target="_blank" rel="noopener">https://core.telegram.org/bots</a>
+            和 <a href="https://core.telegram.org/bots/api" target="_blank" rel="noopener">https://core.telegram.org/bots/api</a>。
+          </p>
+        </div>
+      </section>
+
+      <section id="domain">
+        <h2>三、域名注册与反向代理（可选，不是简单推送的必需项）</h2>
+        <p>
+          TangBot 目前的通知是“服务器主动向 DeBox/Telegram 发消息”，不需要公网回调地址。域名和反向代理通常只在以下情况需要：
+          你要接收 DeBox 等平台的 Webhook 回调、要提供一个公网访问的机器人服务，或未来要扩展其他公网接口。
+        </p>
+        <div class="panel">
+          <h3>购买域名</h3>
+          <ol>
+            <li>打开域名注册商 <a href="https://www.namecheap.com/" target="_blank" rel="noopener">Namecheap</a>（或其他你信任的注册商），搜索并购买域名。</li>
+            <li><strong>网络提示：</strong>部分国内网络访问 Namecheap 或完成支付可能非常慢，需要稳定的网络环境（有些用户会使用加速器或 VPN，请遵守你所在地区的法律法规与平台条款）。</li>
+            <li>注册完成后，在注册商的 DNS 管理里新增一条 <strong>A 记录</strong>：主机名例如 <code>bot</code>，值为你的服务器公网 IP（例如面板里填写的 IP），TTL 使用默认值即可。</li>
+            <li>等待 DNS 生效（通常几分钟，也可能更久），再用 <code>nslookup bot.example.com</code> 确认解析到服务器 IP。</li>
+            <li>如果服务器在中国大陆，域名对公网提供 Web 服务可能涉及 ICP 备案等合规要求；请以服务器所在服务商的规则为准。</li>
+          </ol>
+        </div>
+
+        <div class="panel">
+          <h3>反向代理到服务器</h3>
+          <p>
+            反向代理的作用是：公网域名先访问服务器的 80/443 端口，再由 Caddy/Nginx 把请求转发给服务器本机端口。
+            TangBot 管理界面默认只监听 <code>127.0.0.1:8977</code>，不需要把 8977 直接暴露给公网。下面的例子仅用于你明确要公开的 Webhook/服务；
+            <strong>不要把 TangBot 管理面板直接反向代理到公网</strong>，它没有面向公网的登录防护。
+          </p>
+          <h4>示例：Caddy（自动 HTTPS）</h4>
+          <pre>bot.example.com {
+    reverse_proxy 127.0.0.1:9000
+}</pre>
+          <p class="note">请把 9000 换成真正提供公网服务的本机端口，并先确认该服务本身有鉴权；不要填 TangBot 的管理端口 8977。使用管理面板时应在服务器内部或受保护的通道访问。</p>
+          <h4>示例：Nginx + Let's Encrypt 证书</h4>
+          <pre>server {
+    listen 443 ssl;
+    server_name bot.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/bot.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/bot.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:9000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</pre>
+          <p>
+            证书可以用 certbot 申请；Caddy 则通常会自动申请。只开放防火墙的 80/443（如需要 443），并保持 8977 只监听本机。
+            如果你的机器人平台要求 HTTPS 回调，再把对应的回调路径交给专门的服务处理；TangBot 当前的机器人推送不依赖 Webhook。
+          </p>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>四、常见问题</h2>
+        <div class="panel">
+          <h3>DeBox 测试推送提示失败</h3>
+          <ul>
+            <li>检查 App Key 是否从机器人管理页完整复制，没有多余空格。</li>
+            <li>面板的 DeBox 推送固定私聊，请检查 “接收私聊的用户 ID” 是否填成了接收方的 DeBox 用户 ID。</li>
+            <li>确认机器人没有被停用，且接收方没有屏蔽机器人消息。</li>
+            <li>个人聊天测试通过后再部署到服务器；服务器和本机都能访问 DeBox 的开放 API。</li>
+          </ul>
+          <h3>Telegram 已经填了 Token，还是读不到 Chat ID</h3>
+          <ul>
+            <li>先给机器人发送一条消息，再调用 <code>getUpdates</code>。</li>
+            <li><code>getUpdates</code> 可能被 Webhook 模式占用；如果机器人已经设置了 Webhook，需要先处理 Webhook。</li>
+            <li>群聊的 Chat ID 通常是负数，复制完整数字（含负号）。</li>
+          </ul>
+          <h3>面板里留空某一侧会怎样</h3>
+          <p>可以只填 DeBox，也可以只填 Telegram。留空的一侧不会启用；两边都填时，服务器会同时向两边推送。修改完成后记得点“保存设置”，再部署（或重新部署）服务器生效。</p>
+          <h3>这些链接打不开</h3>
+          <p>
+            官方文档原文：<a href="https://docs.debox.pro/APIs/BotGuide" target="_blank" rel="noopener">https://docs.debox.pro/APIs/BotGuide</a>；
+            Telegram 官方：<a href="https://core.telegram.org/bots" target="_blank" rel="noopener">https://core.telegram.org/bots</a>。
+            DeBox 的 BotMother 创建界面在手机 App 内，网页文档只作为补充；链接打不开时请在 App 内直接搜索 BotMother。
+          </p>
+        </div>
+      </section>
+
+      <footer>
+        本教程随 TangBot 一起分发，离线也可以阅读。机器人和平台规则可能调整，请以 DeBox、Telegram 和域名注册商的官方页面为准。
+      </footer>
+    </main>
+  </body>
+</html>
